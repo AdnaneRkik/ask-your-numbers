@@ -1,0 +1,62 @@
+# Ask your numbers
+
+Ask a shop's data a question in plain words and get an answer from BigQuery. AI writes the query and nothing else. Fixed rules check the query before it runs, and every number comes from BigQuery. Uses the BigQuery REST API, Cloudflare Workers AI and plain Node, no packages to install.
+
+This is a demo. Quillbrook Coffee Gear, the shop in the example, and all its data are made up. [Try it in the browser](https://adnaneautomations.com/demos/ask-your-numbers/).
+
+![A question, the chart and how it was counted](public/answer.png)
+
+## What happens to a question
+1. AI gets the question, a description of four tables and the counting rules. It writes one query and a title. If the data cannot answer the question, it says what is missing.
+2. Fixed rules read the query. Only one SELECT is allowed. Amounts have to be added up, shares have to be fractions.
+3. BigQuery plans the query without running it and reports the tables and the size. Other tables, joins that would count rows twice, and large reads are refused.
+4. A refused query goes back to AI once, with the reason. After a second refusal there is no answer.
+5. The query runs with an account that can read the prepared tables and nothing else.
+6. The page draws the result and lists the filters and counting rules, read from the query. AI never sees the result, so it cannot change a number or invent a reason for it.
+
+## Why the data is prepared first
+The raw tables look like a shop export: test orders, cancelled orders, two currencies, times in UTC, refunds in another table. The revenue of November 2026, step by step:
+
+| What is counted | Revenue |
+|---|---|
+| Every price times quantity, added up | $217,801 |
+| Without test orders | $166,883 |
+| Without cancelled orders | $162,763 |
+| After discounts | $153,202 |
+| After refunds | $146,215 |
+| Euros changed to dollars | $154,561 |
+| Days in the shop's own time zone | $155,397 |
+
+[bigquery/prepare.sql](bigquery/prepare.sql) applies these rules once. The totals are worked out a second time in JavaScript while the data is made, and `load.mjs` stops with an error if the two differ in any of the 28 store months.
+
+## Results
+<!-- results -->
+## What we found on the way
+- **A query can be valid and still wrong.** Asked for the best day, AI once sorted single order lines instead of adding them up. It would have shown $254 instead of $10,804. Now an amount without SUM is refused.
+- **Joins count twice.** Joined with the refunds table, a refund rate came out at 100%. The prepared tables already hold what belongs together, so joining them is refused.
+- **"October" is not a date.** Without a rule, AI may pick the wrong year. The rule is: the latest one.
+
+## Run it
+The tests need no account:
+```
+npm test
+```
+For the rest you need a Google Cloud project (the free BigQuery sandbox is enough, no card) and a Cloudflare account for the AI.
+
+1. Create two service accounts. The loader gets "BigQuery Data Editor" and "BigQuery Job User". The reader gets only "BigQuery Job User".
+2. Set `LOADER_KEY` and `READER_KEY` to the paths of their key files, and `CF_ACCOUNT` and `CF_TOKEN` (a token with Workers AI rights).
+3. Run:
+```
+node bigquery/load.mjs                  makes the data, loads and prepares it, checks the totals
+node bigquery/access.mjs                lets the reader read the prepared tables, then proves that the rest is refused
+node eval/run.mjs prepared first        asks the test questions
+node scripts/page.mjs                   makes the files of the page
+```
+The page needs `functions/api/numbers.js` on Cloudflare Pages, with the Workers AI binding `AI` and the reader's key in the secret `NUMBERS_READER_KEY`.
+
+In the sandbox BigQuery deletes tables after 60 days, so the load has to run about once a month.
+
+## Limits
+- AI can still misread a question. The query may answer something else than was meant. That is why the title, the filters and the counting rules are shown with each answer.
+- The rules know the tables of this shop. For other data the tables, the rules and the test questions have to be written again, and that is most of the work.
+- It gives numbers, no advice and no forecasts.

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ask your numbers: questions in plain words, answers from BigQuery | Adnane R. Automations</title>
+  <meta name="description" content="Ask a shop's data a question in plain words. AI writes the query, fixed rules check it, and every number comes from BigQuery. Try it on made-up data." />
+  <link rel="canonical" href="https://adnaneautomations.com/demos/ask-your-numbers/" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="demo.css?v=1" />
+  <style>
+    .ask { display: flex; gap: 10px; } .ask input { flex: 1; min-width: 0; } .ask .btn { flex: none; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 7px 14px; font-size: .9rem; color: var(--ink); cursor: pointer; text-align: left; } .chip:hover { border-color: var(--accent); } .chip[aria-pressed=true] { border-color: var(--accent-deep); background: var(--accent-soft); }
+    #answer h2 { font-size: 1.35rem; margin: 4px 0 18px; } #answer h3 { font-size: 1rem; margin: 26px 0 8px; } #answer .plain { margin: 0; }
+    .big { font: 600 clamp(2.4rem, 8vw, 3.6rem)/1.1 var(--head); letter-spacing: -.02em; margin: 0; } .big + .muted { margin: 4px 0 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; } th.num, td.num { padding-left: 14px; }
+    .bar { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; padding: 5px 0; font-size: .93rem; } .bar__t { display: flex; align-items: center; gap: 8px; padding-right: 84px; } .bar__t i { display: block; flex: none; height: 20px; background: #2E6DA8; border-radius: 0 4px 4px 0; } .bar__t b { font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bar:hover i { filter: brightness(1.15); } @media (max-width: 560px) { .bar { grid-template-columns: 104px minmax(0, 1fr); } .ask { flex-wrap: wrap; } .ask input { flex-basis: 100%; } }
+    .plot { position: relative; } .plot svg { display: block; max-width: 100%; } .plot text { font: 400 12px var(--body); fill: var(--ink-faint); } .grid { stroke: var(--line); } .cross { stroke: var(--ink-faint); } .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .dot { stroke: #fff; stroke-width: 2; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .9rem; margin-bottom: 8px; } .legend i, .tip i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 7px; }
+    .tip { position: absolute; top: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: .88rem; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 14px rgba(13, 33, 55, .1); } .tip small { color: var(--ink-faint); } .tip b { margin-right: 4px; }
+    details { margin-top: 12px; } summary { cursor: pointer; color: var(--accent-deep); font-size: .93rem; } details > :last-child { margin-top: 10px; }
+    .sql { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .busy { opacity: .5; }
+    .last td { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a></div></header>
+  <main class="page">
+    <span class="tag">Demo with made-up data</span>
+    <h1>Ask your numbers</h1>
+    <p class="lead">Quillbrook Coffee Gear is a made-up shop with 14 months of orders, refunds and ad costs in BigQuery. Ask about them in your own words. AI only writes the query. Every number you see is counted by BigQuery, and you can check how.</p>
+
+    <section class="panel">
+      <form class="ask" id="form"><input type="text" id="q" maxlength="300" autocomplete="off" aria-label="Your question" placeholder="For example: which product was refunded most in October?" /><button class="btn btn--main" id="go">Ask</button></form>
+      <div class="chips" id="chips"></div>
+      <div id="error" class="note note--bad" role="alert" style="margin-top:14px" hidden></div>
+      <p class="muted" style="margin:14px 0 0">There are two stores (US and EU), 12 products, and the channels Google, Meta, email and direct. "Today" is December 28, 2026. Other languages work too. Your question goes to an AI service at Cloudflare. This page does not store it.</p>
+    </section>
+
+    <section class="panel" id="answer" aria-live="polite"><p class="muted">Loading the first answer.</p></section>
+
+    <section class="panel">
+      <h2>Why the data is prepared first</h2>
+      <p>The export of a shop holds test orders, cancelled orders, two currencies and refunds in another table. Add up last November and you get $217,801. The right number is $155,397.</p>
+      <div class="scroll" id="november" tabindex="0"></div>
+      <p style="margin-bottom:0">So these rules are applied once, in tables made for questions. AI sees only those tables and does not have to remember the rules each time.</p>
+    </section>
+
+    <section class="panel">
+      <h2>How it was tested</h2>
+      <div id="score"></div>
+    </section>
+
+    <section class="panel">
+      <h2>What keeps it safe</h2>
+      <ul class="plain">
+        <li>The account behind this page can read four prepared tables and nothing else. Reading customer emails, deleting a table and creating one were tried, and Google refused all of them.</li>
+        <li>Before a query runs, fixed rules check it: reading only, only these tables, nothing added up twice, no large and costly reads.</li>
+        <li>AI never sees the result, so it cannot change a number or invent a reason for it.</li>
+        <li>When the data does not hold the answer, it says so. Try asking about stock.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>What this demo does not do</h2>
+      <ul class="plain">
+        <li>It is not connected to a real shop. The data is made up and does not change.</li>
+        <li>It gives numbers, not advice or forecasts.</li>
+        <li>AI can still misread a question. The query is always valid, but it may answer something else than you meant. That is why the title, the filters and the counting rules are shown with each answer.</li>
+        <li>For your own data, the first job is to agree what words like "revenue" mean and to prepare the tables. That takes longer than the AI part.</li>
+      </ul>
+      <p class="row" style="margin:18px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own numbers</a><a class="btn" href="https://github.com/AdnaneRkik/ask-your-numbers">Read the code</a></p>
+    </section>
+  </main>
+  <footer class="foot">Built by Adnane Rkik. Quillbrook Coffee Gear and its numbers are made up. Not affiliated with Google.</footer>
+  <script type="module">
+    import { draw, show } from "./chart.js?v=1";
+    const $ = (id) => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const [samples, november, score] = await Promise.all(["samples.json", "november.json", "score.json"].map(async (f) => (await fetch(f)).json()));
+    let last = null, busy = false;
+    const chips = samples.map((s) => { const b = el("button", "chip", s.question); b.type = "button"; b.onclick = () => { $("q").value = ""; $("error").hidden = true; render(s); }; $("chips").append(b); return b; });
+    // Breaks the query into lines, so it can be read.
+    const pretty = (sql) => sql.replace(/\s+/g, " ").replace(/ (FROM|WHERE|GROUP BY|ORDER BY|HAVING|LIMIT)\b/gi, "\n$1").replace(/ (AND)\b(?! '20)/gi, "\n  $1");
+    function render(a) {
+      const box = $("answer"); chips.forEach((c, i) => c.setAttribute("aria-pressed", samples[i] === a)); const asked = el("span", "muted", a.question);
+      if (a.kind !== "answer") { last = null; box.replaceChildren(asked, el("h2", "", { not_in_data: "The data does not hold that", unclear: "One question back" }[a.kind] || "No answer"), el("p", "note", a.say)); if (a.kind === "failed") box.append(el("p", "muted", `What was refused: ${a.refused.join("; ")}.`)); return; }
+      last = { question: a.question, sql: a.sql }; const fig = el("div"), how = el("ul", "plain"); box.replaceChildren(asked, el("h2", "", a.title), fig); draw(fig, a.columns, a.rows);
+      if (a.total > a.rows.length) box.append(el("p", "muted", `The first ${a.rows.length} of ${a.total} rows.`));
+      for (const t of [...a.filters, ...a.notes]) how.append(el("li", "", t)); box.append(el("h3", "", "How it was counted"), how);
+      const d = el("details"); d.append(el("summary", "", "Show the query"), el("pre", "sql", pretty(a.sql))); box.append(d);
+      if (a.refused.length) box.append(el("p", "muted", `The first query was refused and written again: ${a.refused[0]}.`));
+      const f = el("form", "ask"), i = el("input"), b = el("button", "btn", "Ask"); i.type = "text"; i.maxLength = 300; i.autocomplete = "off"; i.placeholder = "For example: only for the EU store"; i.setAttribute("aria-label", "Follow-up question"); f.append(i, b); f.onsubmit = (e) => { e.preventDefault(); ask(i.value, last, b); }; box.append(el("h3", "", "Ask a follow-up"), f);
+    }
+    async function ask(question, before, button) {
+      question = question.trim(); if (busy || !question) return; busy = true; $("error").hidden = true; button.disabled = true; button.textContent = "Counting"; $("answer").classList.add("busy");
+      try {
+        const res = await fetch("/api/numbers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, before }) }), r = await res.json(); if (!res.ok) throw new Error(r.error);
+        render({ ...r, question }); $("answer").scrollIntoView({ block: "nearest" });
+      } catch (e) { $("error").textContent = e instanceof SyntaxError || e instanceof TypeError ? "The demo could not be reached. Please try again in a moment." : e.message; $("error").hidden = false; $("error").scrollIntoView({ block: "nearest" }); }
+      busy = false; button.disabled = false; button.textContent = "Ask"; $("answer").classList.remove("busy");
+    }
+    $("form").onsubmit = (e) => { e.preventDefault(); ask($("q").value, null, $("go")); };
+    const rowsOf = (t, rows, head) => { const h = el("tr"); head.forEach((x, i) => h.append(el("th", i ? "num" : "", x))); t.append(h); for (const r of rows) { const tr = el("tr"); r.forEach((x, i) => tr.append(el("td", i ? "num" : "", x))); t.append(tr); } return t; };
+    const nt = rowsOf(el("table"), november.map((x) => [x.what, show(x.total, "usd")]), ["What is counted", "November 2026"]); nt.lastChild.className = "last"; $("november").append(nt);
+    const st = (rows) => { const s = el("div", "scroll"); s.append(rowsOf(el("table"), rows, ["", "Right", "Wrong number shown", "No answer"])); return s; }, r = (name, x) => x && [name, `${x.right} of ${x.asked}`, String(x.wrongShown), String(x.noAnswer)];
+    $("score").append(el("p", "", "The right answers were written by hand first, then compared with what came back."), st([r("First 30 questions", score.first), r("12 questions kept aside until the end", score.fresh), r("Follow-up questions", score.follow)].filter(Boolean)));
+    if (score.raw && score.rawRules) $("score").append(el("p", "", "The same AI was also asked on the plain export, without the questions the data cannot answer:"), st([r("Prepared tables", score.prepared), r("Plain export", score.raw), r("Plain export, with all counting rules in the instructions", score.rawRules)]));
+    $("score").append(el("p", "muted", "The rules were improved after the first runs on the 30 questions, not after the 12 kept aside. All questions were written for this demo, so real ones will score differently."));
+    render(samples[0]);
+  </script>
+</body>
+</html>

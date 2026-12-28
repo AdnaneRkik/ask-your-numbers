@@ -1,0 +1,70 @@
+// Fixed rules around the AI. The page uses the same file to explain a query in words.
+import { ALWAYS, FIRST_DAY, HOW, LAST_DAY, TABLES } from "./tables.js";
+export const MAX_BYTES = 200e6;
+const bare = (sql) => sql.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''");
+const MEASURES = ["sales_before_refunds_usd", "discount_usd", "refunded_usd", "net_revenue_usd", "gross_profit_usd", "ad_spend_usd", "units", "orders", "new_customers", "clicks"];
+// Finds an amount that is used without SUM. "Best day" would otherwise show the best single order line of a day.
+export function notAdded(sql) {
+  let s = sql, i; const start = /\b(sum|avg|min|max|count|countif|corr|stddev\w*|approx_quantiles)\s*\(/i;
+  while ((i = s.search(start)) >= 0) { let d = 0, j = s.indexOf("(", i); do { d += s[j] === "(" ? 1 : s[j] === ")" ? -1 : 0; j++; } while (d && j < s.length); s = s.slice(0, i) + " x " + s.slice(j); }
+  const named = new Set([...sql.matchAll(/\bas\s+`?(\w+)/gi)].map((m) => m[1].toLowerCase()));
+  s = s.replace(/\bas\s+`?\w+`?/gi, "");
+  return MEASURES.find((m) => !named.has(m) && new RegExp(`\\b${m}\\b`, "i").test(s)) || null;
+}
+// First check, before anything leaves for BigQuery.
+export function checkText(sql, allowed = TABLES) {
+  if (typeof sql !== "string" || !sql.trim()) return "there is no query";
+  const s = bare(sql).trim().replace(/;\s*$/, "");
+  if (sql.length > 4000) return "the query is too long";
+  if (s.includes(";")) return "only one statement is allowed";
+  if (/--|\/\*|#/.test(s)) return "comments are not allowed";
+  if (!/^(select|with)\b/i.test(s)) return "only SELECT is allowed";
+  if (/\b(insert|update|delete|merge|create|drop|alter|truncate|grant|revoke|export|load|call|execute|declare|begin)\b/i.test(s)) return "only reading is allowed";
+  const loose = allowed === TABLES && notAdded(s); if (loose) return `${loose} has one value per row, so it must be added up with SUM`;
+  if (allowed === TABLES && /\*\s*100(\.0*)?\b(?!\.?\d)|\b100(\.0*)?\s*\*/.test(s)) return "shares and rates must be fractions, without * 100";
+  if (/\b(external_query|information_schema|session_user|ml\.|ai\.|net\.)/i.test(s)) return "this function is not allowed";
+  return null;
+}
+// Second check, on what BigQuery itself says the query would do.
+export function checkPlan(plan, allowed = TABLES) {
+  if (plan.type !== "SELECT") return "only SELECT is allowed";
+  if (!plan.tables.length) return "the query reads no table, so its numbers would be made up";
+  const other = plan.tables.find((t) => !allowed.includes(t)); if (other) return `the table ${other} is not allowed`;
+  // The prepared tables have different kinds of rows. Joined, a sale is counted once for every row on the other side.
+  if (allowed === TABLES && plan.tables.length > 1) return "these tables must not be joined, it counts rows twice. Use the one table that has all the columns: shop.sales for revenue and refund rates, shop.marketing for ad spend with revenue";
+  if (plan.bytes > MAX_BYTES) return "the query reads too much data";
+  return null;
+}
+// What a number is: dollars, a percentage, a plain count or a ratio. Read from the calculation in the query, not from what the AI calls it.
+export function unitOf(name, sql) {
+  const s = bare(sql), found = [...s.matchAll(new RegExp(`\\bas\\s+\`?${name}\\b`, "gi"))].at(-1); let part = "";
+  if (found) { let d = 0, i = found.index - 1; for (; i >= 0; i--) { const c = s[i]; if (c === ")") d++; if (c === "(") { if (!d) break; d--; } if (!d && (c === "," || /\bselect(\s+distinct)?\s$/i.test(s.slice(Math.max(0, i - 16), i + 1)))) break; } part = s.slice(i + 1, found.index); }
+  else if (new RegExp(`\\b${name}\\b`, "i").test(s)) part = name;
+  let p = part, k; while ((k = p.search(/\bcount(if)?\s*\(/i)) >= 0) { let d = 0, j = p.indexOf("(", k); do { d += p[j] === "(" ? 1 : p[j] === ")" ? -1 : 0; j++; } while (d && j < p.length); p = p.slice(0, k) + " n " + p.slice(j); }
+  const money = (x) => /_usd\b/i.test(x), share = /share|rate|margin|percent|pct|growth|change/i.test(name);
+  if (/roas|return_on|per_ad_dollar/i.test(name)) return "ratio";
+  const cut = p.includes("/") ? p.indexOf("/") : /safe_divide\s*\(/i.test(p) ? p.search(/safe_divide/i) + 1 : -1;
+  if (cut >= 0) {
+    const top = p[cut] === "/" ? p.slice(0, cut) : p.slice(cut).split(",")[0], below = p[cut] === "/" ? p.slice(cut + 1) : p.slice(cut).split(",").slice(1).join(",");
+    if (money(top) && money(below)) return /ad_spend_usd/i.test(below) && !/ad_spend_usd/i.test(top) ? "ratio" : "percent";
+    return money(top) ? "usd" : share ? "percent" : "number";
+  }
+  if (money(p)) return "usd";
+  const inner = [...new Set(p.match(/\b[a-z_]\w*\b/gi) || [])].find((w) => w.toLowerCase() !== name.toLowerCase() && new RegExp(`\\bas\\s+\`?${w}\\b`, "i").test(s)); if (inner) return unitOf(inner, sql); // worked out in an inner query
+  if (part.trim() && !/^\w+$/.test(part.trim())) return share ? "percent" : "number";
+  return share ? "percent" : /usd|revenue|profit|spen[dt]|cost|discount|value|amount|sales/i.test(name) ? "usd" : "number"; // the number comes from an inner query, so only its name is left
+}
+const day = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+// Says in words what the query really filters on, read from the query and not from the AI's title.
+export function explain(sql, rows = []) {
+  const filters = [], NAMES = { store: "Store", channel: "Channel", product: "Product", category: "Category", country: "Country", reason: "Reason", customer_type: "Customers", campaign: "Campaign" };
+  for (const m of sql.matchAll(/\b(store|channel|product|category|country|reason|customer_type|campaign)\s*(=|!=|<>|not\s+in|in)\s*(\([^()]*\)|'[^']*')/gi)) { const values = [...m[3].matchAll(/'([^']*)'/g)].map((x) => x[1]); if (values.length) { const t = `${NAMES[m[1].toLowerCase()]}: ${/!|<|not/i.test(m[2]) ? "not " : ""}${values.join(", ")}`; if (!filters.includes(t)) filters.push(t); } }
+  const dates = [...new Set([...sql.matchAll(/'(20\d\d-\d\d-\d\d)'/g)].map((m) => m[1]))].sort();
+  const months = [...new Set([...sql.matchAll(/'(20\d\d-\d\d)'/g)].map((m) => m[1]))].sort(), years = [...new Set([...sql.matchAll(/\bYEAR\b[^=]{0,40}=\s*(20\d\d)/gi)].map((m) => m[1]))];
+  const period = [dates.length > 1 ? `${day(dates[0])} to ${day(dates.at(-1))}` : dates.length ? `from ${day(dates[0])}` : "", months.map((m) => new Date(m + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })).join(", "), years.join(", ")].filter(Boolean).join(", "); if (period) filters.push(`Dates in the query: ${period}`);
+  const notes = [ALWAYS, ...HOW.filter(([re]) => re.test(sql)).map(([, t]) => t)];
+  const partial = rows.some((r) => r.some((v) => typeof v === "string" && /^2026-12(-01)?$|^(Dec|December)( 2026)?$/i.test(v))) || dates.some((d) => d > LAST_DAY) || (dates.includes("2026-12-01") && /'2026-12-01'/.test(sql) && !/<\s*'2026-12-01'/.test(sql));
+  if (partial) notes.push(`December 2026 is not complete. The data ends on ${day(LAST_DAY)}.`);
+  if (dates.some((d) => d < FIRST_DAY)) notes.push(`There is no data before ${day(FIRST_DAY)}.`);
+  return { filters, notes };
+}

@@ -1,0 +1,14 @@
+{
+  "name": "ask-your-numbers",
+  "version": "1.0.0",
+  "description": "Questions in plain words, answered from BigQuery. AI writes the query, fixed rules check it, no number comes from AI. Demo with made-up data.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "load": "node bigquery/load.mjs",
+    "eval": "node eval/run.mjs",
+    "page": "node scripts/page.mjs"
+  }
+}
