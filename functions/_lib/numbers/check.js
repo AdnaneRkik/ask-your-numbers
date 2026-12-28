@@ -25,6 +25,12 @@ export function checkText(sql, allowed = TABLES) {
   if (/\b(external_query|information_schema|session_user|ml\.|ai\.|net\.)/i.test(s)) return "this function is not allowed";
   return null;
 }
+// The question or the title names a product, a category, a store or a channel, but the query never looks at that column. The number would be about everything.
+const NAMED = [["product", /\b(hand grinder|electric grinder|gooseneck kettle|travel kettle|pour-over set|french press|cold brew jar|pocket scale|smart scale|paper filters|cleaning kit|bean canister)s?\b/i], ["product|category", /\b(grinders|kettles|brewers|scales|accessories)\b/i], ["store|country", /\b(US|EU) store\b/], ["channel|campaign", /\b(google|meta)\b/i]];
+export function forgotten(words, sql) {
+  for (const [column, names] of NAMED) { const m = names.exec(words); if (m && !new RegExp(`\\b(${column})\\b`, "i").test(bare(sql))) return `it is about "${m[0]}", but the query does not filter on it`; }
+  return null;
+}
 // Second check, on what BigQuery itself says the query would do.
 export function checkPlan(plan, allowed = TABLES) {
   if (plan.type !== "SELECT") return "only SELECT is allowed";

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { checkPlan, checkText, explain, notAdded, unitOf } from "../functions/_lib/numbers/check.js";
+import { checkPlan, checkText, explain, forgotten, notAdded, unitOf } from "../functions/_lib/numbers/check.js";
 import { ask } from "../functions/_lib/numbers/ask.js";
 import { onRequestPost } from "../functions/api/numbers.js";
 import { form, label, show } from "../public/chart.js";
@@ -24,6 +24,11 @@ test("an amount without SUM is refused", () => {
 test("shares multiplied by 100 are refused, other hundreds are not", () => {
   assert.ok(checkText("SELECT SUM(refunded_usd) / SUM(sales_before_refunds_usd) * 100 AS r FROM shop.sales")); assert.ok(checkText("SELECT 100.0 * SUM(units) AS r FROM shop.sales"));
   assert.equal(checkText("SELECT SUM(units) * 1000 AS r FROM shop.sales LIMIT 100"), null);
+});
+test("a query that forgets the product, store or channel of the question is refused", () => {
+  const all = "SELECT SUM(units) AS u FROM shop.sales";
+  for (const w of ["Did the Electric Grinder get better?", "units of our kettles", "Orders in the EU store", "what does meta bring in"]) assert.ok(forgotten(w, all), w);
+  assert.equal(forgotten("Did the Electric Grinder get better?", all + " WHERE product = 'Electric Grinder'"), null); assert.equal(forgotten("US store and EU store", "SELECT store, SUM(units) AS u FROM shop.sales GROUP BY 1"), null); assert.equal(forgotten("How many units did we sell?", all), null);
 });
 test("the plan of BigQuery decides about tables, joins and size", () => {
   assert.equal(checkPlan(plan()), null);

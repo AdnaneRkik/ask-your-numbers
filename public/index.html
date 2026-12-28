@@ -106,6 +106,7 @@
     const st = (rows) => { const s = el("div", "scroll"); s.append(rowsOf(el("table"), rows, ["", "Right", "Wrong number shown", "No answer"])); return s; }, r = (name, x) => x && [name, `${x.right} of ${x.asked}`, String(x.wrongShown), String(x.noAnswer)];
     $("score").append(el("p", "", "The right answers were written by hand first, then compared with what came back."), st([r("First 30 questions", score.first), r("12 questions kept aside until the end", score.fresh), r("Follow-up questions", score.follow)].filter(Boolean)));
     if (score.raw && score.rawRules) $("score").append(el("p", "", "The same AI was also asked on the plain export, without the questions the data cannot answer:"), st([r("Prepared tables", score.prepared), r("Plain export", score.raw), r("Plain export, with all counting rules in the instructions", score.rawRules)]));
+    if (score.first.wrongShown === 1) $("score").append(el("p", "", "The wrong one: AI was asked about one product, and its query covered all of them. Such a query is now refused by a rule that was added after this run."));
     $("score").append(el("p", "muted", "The rules were improved after the first runs on the 30 questions, not after the 12 kept aside. All questions were written for this demo, so real ones will score differently."));
     render(samples[0]);
   </script>

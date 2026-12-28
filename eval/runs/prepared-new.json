@@ -6,19 +6,31 @@
   "ok": true,
   "kind": "answer",
   "title": "Revenue share by channel in 2026",
-  "sql": "SELECT channel, SUM(net_revenue_usd) / SUM(SUM(net_revenue_usd)) OVER() AS revenue_share FROM shop.sales WHERE EXTRACT(YEAR FROM order_date) = 2026 GROUP BY channel ORDER BY revenue_share DESC",
+  "sql": "SELECT channel, SUM(net_revenue_usd) / SUM(SUM(net_revenue_usd)) OVER() AS revenue_share FROM shop.sales WHERE order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY channel",
+  "columns": [
+   {
+    "name": "channel",
+    "type": "STRING",
+    "unit": null
+   },
+   {
+    "name": "revenue_share",
+    "type": "NUMERIC",
+    "unit": "percent"
+   }
+  ],
   "got": [
    [
     "google",
     0.315148309
    ],
    [
-    "direct",
-    0.306261059
-   ],
-   [
     "meta",
     0.236146072
+   ],
+   [
+    "direct",
+    0.306261059
    ]
   ],
   "want": [
@@ -36,7 +48,7 @@
    ]
   ],
   "refused": [],
-  "units": 9.299996376037598
+  "units": 13.081817626953125
  },
  {
   "id": "N2",
@@ -44,8 +56,15 @@
   "decline": false,
   "ok": true,
   "kind": "answer",
-  "title": "Orders with multiple products in 2026",
-  "sql": "SELECT COUNT(*) AS order_count FROM (SELECT order_id FROM `shop.sales` WHERE EXTRACT(YEAR FROM order_date) = 2026 GROUP BY order_id HAVING COUNT(product) > 1)",
+  "title": "Orders with more than one product in 2026",
+  "sql": "SELECT COUNT(order_id) AS order_count FROM (SELECT order_id FROM `shop.sales` WHERE EXTRACT(YEAR FROM order_date) = 2026 GROUP BY order_id HAVING COUNT(product) > 1)",
+  "columns": [
+   {
+    "name": "order_count",
+    "type": "INTEGER",
+    "unit": "number"
+   }
+  ],
   "got": [
    [
     5386
@@ -57,7 +76,7 @@
    ]
   ],
   "refused": [],
-  "units": 9.136360168457031
+  "units": 12.863636016845703
  },
  {
   "id": "N3",
@@ -65,12 +84,32 @@
   "decline": false,
   "ok": true,
   "kind": "answer",
-  "title": "Month with the lowest gross profit in 2026",
-  "sql": "SELECT FORMAT_DATE('%Y-%m', order_date) AS month, SUM(gross_profit_usd) AS gross_profit FROM shop.sales WHERE order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY month ORDER BY gross_profit ASC LIMIT 1",
+  "title": "Monthly gross profit in 2026",
+  "sql": "SELECT FORMAT_DATE('%Y-%m', order_date) AS month, SUM(gross_profit_usd) AS gross_profit FROM shop.sales WHERE order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY month ORDER BY gross_profit ASC LIMIT 5",
+  "columns": [
+   {
+    "name": "month",
+    "type": "STRING",
+    "unit": null
+   },
+   {
+    "name": "gross_profit",
+    "type": "NUMERIC",
+    "unit": "usd"
+   }
+  ],
   "got": [
    [
     "2026-01",
     30888.83
+   ],
+   [
+    "2026-02",
+    33134.014
+   ],
+   [
+    "2026-07",
+    41459.388
    ]
   ],
   "want": [
@@ -80,7 +119,7 @@
    ]
   ],
   "refused": [],
-  "units": 13.92727279663086
+  "units": 13.336363792419434
  },
  {
   "id": "N4",
@@ -89,19 +128,31 @@
   "ok": true,
   "kind": "answer",
   "title": "Units sold per category in the US store during Q3 2026",
-  "sql": "SELECT category, SUM(units) AS total_units FROM shop.sales WHERE store = 'US' AND order_date BETWEEN '2026-07-01' AND '2026-09-30' GROUP BY category ORDER BY total_units DESC",
+  "sql": "SELECT category, SUM(units) AS units_sold FROM shop.sales WHERE store = 'US' AND order_date BETWEEN '2026-07-01' AND '2026-09-30' GROUP BY category",
+  "columns": [
+   {
+    "name": "category",
+    "type": "STRING",
+    "unit": null
+   },
+   {
+    "name": "units_sold",
+    "type": "INTEGER",
+    "unit": "number"
+   }
+  ],
   "got": [
    [
-    "Accessories",
-    1032
+    "Scales",
+    319
    ],
    [
     "Brewers",
     692
    ],
    [
-    "Kettles",
-    397
+    "Accessories",
+    1032
    ]
   ],
   "want": [
@@ -119,7 +170,7 @@
    ]
   ],
   "refused": [],
-  "units": 9.58181381225586
+  "units": 12.981818199157715
  },
  {
   "id": "N5",
@@ -128,7 +179,19 @@
   "ok": true,
   "kind": "answer",
   "title": "Monthly ROAS for Meta in Europe since June 2026",
-  "sql": "SELECT FORMAT_DATE('%Y-%m', day) AS month, SUM(net_revenue_usd) / NULLIF(SUM(ad_spend_usd), 0) AS roas FROM shop.marketing WHERE store = 'EU' AND channel = 'meta' AND day >= '2026-06-01' GROUP BY month ORDER BY month",
+  "sql": "SELECT FORMAT_DATE('%Y-%m', day) AS month, SUM(net_revenue_usd) / NULLIF(SUM(ad_spend_usd), 0) AS roas FROM shop.marketing WHERE store = 'EU' AND channel = 'meta' AND day >= '2026-06-01' GROUP BY 1 ORDER BY 1",
+  "columns": [
+   {
+    "name": "month",
+    "type": "STRING",
+    "unit": null
+   },
+   {
+    "name": "roas",
+    "type": "NUMERIC",
+    "unit": "ratio"
+   }
+  ],
   "got": [
    [
     "2026-06",
@@ -157,8 +220,10 @@
     1.82808568
    ]
   ],
-  "refused": [],
-  "units": 14.07272720336914
+  "refused": [
+   "BigQuery says: Unrecognized name: month at [1:8]"
+  ],
+  "units": 28.09999942779541
  },
  {
   "id": "N6",
@@ -167,12 +232,20 @@
   "ok": true,
   "kind": "answer",
   "title": "Total refunds by reason in 2026",
-  "sql": "SELECT reason, SUM(refunded_usd) AS total_refunded_usd FROM shop.refunds WHERE refund_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY reason ORDER BY total_refunded_usd DESC",
+  "sql": "SELECT reason, SUM(refunded_usd) AS total_refunded_usd FROM shop.refunds WHERE refund_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY reason",
+  "columns": [
+   {
+    "name": "reason",
+    "type": "STRING",
+    "unit": null
+   },
+   {
+    "name": "total_refunded_usd",
+    "type": "NUMERIC",
+    "unit": "usd"
+   }
+  ],
   "got": [
-   [
-    "changed mind",
-    22759.038
-   ],
    [
     "defect",
     19204.01
@@ -180,6 +253,10 @@
    [
     "damaged in transit",
     16139.957
+   ],
+   [
+    "changed mind",
+    22759.038
    ]
   ],
   "want": [
@@ -197,7 +274,7 @@
    ]
   ],
   "refused": [],
-  "units": 8.363631248474121
+  "units": 12.845454216003418
  },
  {
   "id": "N7",
@@ -207,6 +284,18 @@
   "kind": "answer",
   "title": "Average units per order by customer type since November 2025",
   "sql": "SELECT customer_type, SUM(units) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_units_per_order FROM shop.sales GROUP BY customer_type",
+  "columns": [
+   {
+    "name": "customer_type",
+    "type": "STRING",
+    "unit": null
+   },
+   {
+    "name": "avg_units_per_order",
+    "type": "FLOAT",
+    "unit": "number"
+   }
+  ],
   "got": [
    [
     "new",
@@ -228,7 +317,7 @@
    ]
   ],
   "refused": [],
-  "units": 7.809085845947266
+  "units": 12.53636360168457
  },
  {
   "id": "N8",
@@ -236,8 +325,20 @@
   "decline": false,
   "ok": true,
   "kind": "answer",
-  "title": "Top 3 revenue days in October 2026",
+  "title": "Top 3 days by revenue in October 2026",
   "sql": "SELECT order_date, SUM(net_revenue_usd) AS total_revenue FROM shop.sales WHERE order_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY order_date ORDER BY total_revenue DESC LIMIT 3",
+  "columns": [
+   {
+    "name": "order_date",
+    "type": "DATE",
+    "unit": null
+   },
+   {
+    "name": "total_revenue",
+    "type": "NUMERIC",
+    "unit": "usd"
+   }
+  ],
   "got": [
    [
     "2026-10-11",
@@ -267,7 +368,7 @@
    ]
   ],
   "refused": [],
-  "units": 13.672727584838867
+  "units": 13.199999809265137
  },
  {
   "id": "N9",
@@ -276,7 +377,14 @@
   "ok": true,
   "kind": "answer",
   "title": "Nombre de nouveaux clients en novembre 2026",
-  "sql": "SELECT SUM(new_customers) AS new_customers FROM shop.marketing WHERE FORMAT_DATE('%Y-%m', day) = '2026-11'",
+  "sql": "SELECT SUM(new_customers) AS new_customers FROM shop.marketing WHERE day BETWEEN '2026-11-01' AND '2026-11-30'",
+  "columns": [
+   {
+    "name": "new_customers",
+    "type": "INTEGER",
+    "unit": "number"
+   }
+  ],
   "got": [
    [
     1363
@@ -288,7 +396,7 @@
    ]
   ],
   "refused": [],
-  "units": 13.009090423583984
+  "units": 12.57272720336914
  },
  {
   "id": "N10",
@@ -296,8 +404,20 @@
   "decline": false,
   "ok": true,
   "kind": "answer",
-  "title": "Average Order Value in Germany by Month in 2026",
-  "sql": "SELECT FORMAT_DATE('%Y-%m', order_date) AS month, SUM(net_revenue_usd) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_order_value FROM shop.sales WHERE country = 'DE' AND order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY month ORDER BY month",
+  "title": "Average order value in Germany month by month in 2026",
+  "sql": "SELECT FORMAT_DATE('%Y-%m', order_date) AS month, SUM(net_revenue_usd) / NULLIF(COUNT(DISTINCT order_id), 0) AS average_order_value FROM shop.sales WHERE country = 'DE' AND order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY month ORDER BY month",
+  "columns": [
+   {
+    "name": "month",
+    "type": "STRING",
+    "unit": null
+   },
+   {
+    "name": "average_order_value",
+    "type": "NUMERIC",
+    "unit": "usd"
+   }
+  ],
   "got": [
    [
     "2026-01",
@@ -327,7 +447,7 @@
    ]
   ],
   "refused": [],
-  "units": 9.18181324005127
+  "units": 8.990903854370117
  },
  {
   "id": "N11",
@@ -337,7 +457,7 @@
   "kind": "not_in_data",
   "say": "I don't have access to data regarding operating expenses like rent and salaries.",
   "refused": [],
-  "units": 12.100000381469727
+  "units": 11.590909004211426
  },
  {
   "id": "N12",
@@ -345,8 +465,8 @@
   "decline": true,
   "ok": true,
   "kind": "not_in_data",
-  "say": "I don't have access to competitor pricing data from Amazon.",
+  "say": "I don't have access to Amazon's pricing data to make a comparison.",
   "refused": [],
-  "units": 11.96363639831543
+  "units": 11.618182182312012
  }
 ]
