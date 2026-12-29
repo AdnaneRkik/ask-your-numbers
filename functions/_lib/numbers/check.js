@@ -42,7 +42,7 @@ export function checkPlan(plan, allowed = TABLES) {
   return null;
 }
 // What a number is: dollars, a percentage, a plain count or a ratio. Read from the calculation in the query, not from what the AI calls it.
-export function unitOf(name, sql) {
+export function unitOf(name, sql, seen = []) {
   const s = bare(sql), found = [...s.matchAll(new RegExp(`\\bas\\s+\`?${name}\\b`, "gi"))].at(-1); let part = "";
   if (found) { let d = 0, i = found.index - 1; for (; i >= 0; i--) { const c = s[i]; if (c === ")") d++; if (c === "(") { if (!d) break; d--; } if (!d && (c === "," || /\bselect(\s+distinct)?\s$/i.test(s.slice(Math.max(0, i - 16), i + 1)))) break; } part = s.slice(i + 1, found.index); }
   else if (new RegExp(`\\b${name}\\b`, "i").test(s)) part = name;
@@ -56,7 +56,7 @@ export function unitOf(name, sql) {
     return money(top) ? "usd" : share ? "percent" : "number";
   }
   if (money(p)) return "usd";
-  const inner = [...new Set(p.match(/\b[a-z_]\w*\b/gi) || [])].find((w) => w.toLowerCase() !== name.toLowerCase() && new RegExp(`\\bas\\s+\`?${w}\\b`, "i").test(s)); if (inner) return unitOf(inner, sql); // worked out in an inner query
+  const inner = [...new Set(p.match(/\b[a-z_]\w*\b/gi) || [])].find((w) => w.toLowerCase() !== name.toLowerCase() && !seen.includes(w.toLowerCase()) && new RegExp(`\\bas\\s+\`?${w}\\b`, "i").test(s)); if (inner) return unitOf(inner, sql, [...seen, name.toLowerCase()]); // worked out in an inner query
   if (part.trim() && !/^\w+$/.test(part.trim())) return share ? "percent" : "number";
   return share ? "percent" : /usd|revenue|profit|spen[dt]|cost|discount|value|amount|sales/i.test(name) ? "usd" : "number"; // the number comes from an inner query, so only its name is left
 }

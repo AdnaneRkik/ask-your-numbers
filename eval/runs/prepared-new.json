@@ -25,12 +25,12 @@
     0.315148309
    ],
    [
-    "meta",
-    0.236146072
+    "email",
+    0.14244456
    ],
    [
-    "direct",
-    0.306261059
+    "meta",
+    0.236146072
    ]
   ],
   "want": [
@@ -39,16 +39,16 @@
     0.315148309
    ],
    [
-    "meta",
-    0.236146072
+    "email",
+    0.14244456
    ],
    [
-    "direct",
-    0.306261059
+    "meta",
+    0.236146072
    ]
   ],
   "refused": [],
-  "units": 13.081817626953125
+  "units": 13.09090805053711
  },
  {
   "id": "N2",
@@ -57,7 +57,7 @@
   "ok": true,
   "kind": "answer",
   "title": "Orders with more than one product in 2026",
-  "sql": "SELECT COUNT(order_id) AS order_count FROM (SELECT order_id FROM `shop.sales` WHERE EXTRACT(YEAR FROM order_date) = 2026 GROUP BY order_id HAVING COUNT(product) > 1)",
+  "sql": "SELECT COUNT(*) AS order_count FROM (SELECT order_id FROM `shop.sales` WHERE order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY order_id HAVING COUNT(product) > 1)",
   "columns": [
    {
     "name": "order_count",
@@ -76,7 +76,7 @@
    ]
   ],
   "refused": [],
-  "units": 12.863636016845703
+  "units": 8.19090461730957
  },
  {
   "id": "N3",
@@ -84,7 +84,7 @@
   "decline": false,
   "ok": true,
   "kind": "answer",
-  "title": "Monthly gross profit in 2026",
+  "title": "Month with the lowest gross profit in 2026",
   "sql": "SELECT FORMAT_DATE('%Y-%m', order_date) AS month, SUM(gross_profit_usd) AS gross_profit FROM shop.sales WHERE order_date BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY month ORDER BY gross_profit ASC LIMIT 5",
   "columns": [
    {
@@ -119,7 +119,7 @@
    ]
   ],
   "refused": [],
-  "units": 13.336363792419434
+  "units": 13.409090042114258
  },
  {
   "id": "N4",
@@ -147,8 +147,8 @@
     319
    ],
    [
-    "Brewers",
-    692
+    "Grinders",
+    394
    ],
    [
     "Accessories",
@@ -161,8 +161,8 @@
     319
    ],
    [
-    "Brewers",
-    692
+    "Grinders",
+    394
    ],
    [
     "Accessories",
@@ -212,18 +212,16 @@
     1.91539846
    ],
    [
-    "2026-08",
-    2.336251795
+    "2026-10",
+    1.801606997
    ],
    [
     "2026-07",
     1.82808568
    ]
   ],
-  "refused": [
-   "BigQuery says: Unrecognized name: month at [1:8]"
-  ],
-  "units": 28.09999942779541
+  "refused": [],
+  "units": 13.618181228637695
  },
  {
   "id": "N6",
@@ -274,7 +272,7 @@
    ]
   ],
   "refused": [],
-  "units": 12.845454216003418
+  "units": 7.899994850158691
  },
  {
   "id": "N7",
@@ -317,7 +315,7 @@
    ]
   ],
   "refused": [],
-  "units": 12.53636360168457
+  "units": 12.545454025268555
  },
  {
   "id": "N8",
@@ -377,7 +375,7 @@
   "ok": true,
   "kind": "answer",
   "title": "Nombre de nouveaux clients en novembre 2026",
-  "sql": "SELECT SUM(new_customers) AS new_customers FROM shop.marketing WHERE day BETWEEN '2026-11-01' AND '2026-11-30'",
+  "sql": "SELECT SUM(new_customers) AS new_customers FROM shop.marketing WHERE FORMAT_DATE('%Y-%m', day) = '2026-11'",
   "columns": [
    {
     "name": "new_customers",
@@ -396,7 +394,7 @@
    ]
   ],
   "refused": [],
-  "units": 12.57272720336914
+  "units": 12.381817817687988
  },
  {
   "id": "N10",
@@ -434,16 +432,16 @@
   ],
   "want": [
    [
-    "2026-04",
-    95.439347826
-   ],
-   [
     "2026-12",
     86.854701031
    ],
    [
-    "2026-08",
-    105.918436364
+    "2026-01",
+    89.352016393
+   ],
+   [
+    "2026-03",
+    79.867173913
    ]
   ],
   "refused": [],
@@ -457,7 +455,7 @@
   "kind": "not_in_data",
   "say": "I don't have access to data regarding operating expenses like rent and salaries.",
   "refused": [],
-  "units": 11.590909004211426
+  "units": 6.636359214782715
  },
  {
   "id": "N12",
@@ -465,8 +463,8 @@
   "decline": true,
   "ok": true,
   "kind": "not_in_data",
-  "say": "I don't have access to Amazon's pricing data to make a comparison.",
+  "say": "I don't have access to pricing data from Amazon to make a comparison.",
   "refused": [],
-  "units": 11.618182182312012
+  "units": 6.636358737945557
  }
 ]

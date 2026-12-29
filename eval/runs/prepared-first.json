@@ -71,19 +71,19 @@
   ],
   "want": [
    [
-    "2026-05",
+    "2026-12",
     "US",
-    55575.1
+    86164.1
    ],
    [
-    "2026-01",
-    "US",
-    38366.2
-   ],
-   [
-    "2026-04",
+    "2026-10",
     "EU",
-    30378.15
+    45025.076
+   ],
+   [
+    "2026-05",
+    "EU",
+    34017.837
    ]
   ],
   "refused": [],
@@ -205,34 +205,34 @@
   ],
   "got": [
    [
-    "Accessories",
-    0.677969176
+    "Brewers",
+    0.64111528
+   ],
+   [
+    "Scales",
+    0.480427141
    ],
    [
     "Grinders",
     0.472464938
-   ],
-   [
-    "Brewers",
-    0.64111528
    ]
   ],
   "want": [
    [
-    "Accessories",
-    0.677969176
+    "Brewers",
+    0.64111528
+   ],
+   [
+    "Scales",
+    0.480427141
    ],
    [
     "Grinders",
     0.472464938
-   ],
-   [
-    "Brewers",
-    0.64111528
    ]
   ],
   "refused": [],
-  "units": 12.118182182312012
+  "units": 12.236363410949707
  },
  {
   "id": "6",
@@ -260,7 +260,7 @@
    ]
   ],
   "refused": [],
-  "units": 12.618181228637695
+  "units": 12.627272605895996
  },
  {
   "id": "7",
@@ -346,7 +346,7 @@
    ]
   ],
   "refused": [],
-  "units": 13.136363983154297
+  "units": 8.18181324005127
  },
  {
   "id": "9",
@@ -374,7 +374,7 @@
    ]
   ],
   "refused": [],
-  "units": 12.263635635375977
+  "units": 12.272727012634277
  },
  {
   "id": "10",
@@ -383,7 +383,7 @@
   "ok": true,
   "kind": "answer",
   "title": "Cost per new customer on Meta by month in 2026",
-  "sql": "SELECT FORMAT_DATE('%Y-%m', day) AS month, SUM(ad_spend_usd) / NULLIF(SUM(new_customers), 0) AS cost_per_new_customer FROM shop.marketing WHERE channel = 'meta' AND day BETWEEN '2026-01-01' AND '2026-12-27' GROUP BY 1 ORDER BY 1",
+  "sql": "SELECT FORMAT_DATE('%Y-%m', day) AS month, SUM(ad_spend_usd) / NULLIF(SUM(new_customers), 0) AS cost_per_new_customer FROM shop.marketing WHERE channel = 'meta' AND EXTRACT(YEAR FROM day) = 2026 GROUP BY month ORDER BY month",
   "columns": [
    {
     "name": "month",
@@ -412,20 +412,20 @@
   ],
   "want": [
    [
-    "2026-01",
-    31.648187333
-   ],
-   [
-    "2026-02",
-    30.781
-   ],
-   [
     "2026-06",
     57.848767188
+   ],
+   [
+    "2026-03",
+    35.740346961
+   ],
+   [
+    "2026-05",
+    30.617222026
    ]
   ],
   "refused": [],
-  "units": 13.918182373046875
+  "units": 13.4909086227417
  },
  {
   "id": "11",
@@ -477,7 +477,7 @@
   "ok": true,
   "kind": "answer",
   "title": "Number of defective grinder refunds in September and October 2026",
-  "sql": "SELECT COUNT(*) AS refund_count FROM shop.refunds WHERE reason = 'defect' AND category = 'Grinders' AND refund_date BETWEEN '2026-09-01' AND '2026-10-31'",
+  "sql": "SELECT COUNT(*) AS refund_count FROM shop.refunds WHERE category = 'Grinders' AND reason = 'defect' AND refund_date BETWEEN '2026-09-01' AND '2026-10-31'",
   "columns": [
    {
     "name": "refund_count",
@@ -496,7 +496,7 @@
    ]
   ],
   "refused": [],
-  "units": 13
+  "units": 12.990909576416016
  },
  {
   "id": "13",
@@ -534,7 +534,7 @@
    ]
   ],
   "refused": [],
-  "units": 13.581817626953125
+  "units": 13.59090805053711
  },
  {
   "id": "14",
@@ -604,7 +604,7 @@
    ]
   ],
   "refused": [],
-  "units": 7.409086227416992
+  "units": 12.354545593261719
  },
  {
   "id": "16",
@@ -698,12 +698,12 @@
   ],
   "want": [
    [
-    "2026-10",
-    74
+    "2026-03",
+    57
    ],
    [
-    "2026-01",
-    52
+    "2026-06",
+    63
    ],
    [
     "2026-05",
@@ -711,7 +711,7 @@
    ]
   ],
   "refused": [],
-  "units": 12.809090614318848
+  "units": 12.818181991577148
  },
  {
   "id": "19",
@@ -756,7 +756,7 @@
   "refused": [
    "net_revenue_usd has one value per row, so it must be added up with SUM"
   ],
-  "units": 20.381813049316406
+  "units": 20.39090347290039
  },
  {
   "id": "20",
@@ -764,7 +764,7 @@
   "decline": false,
   "ok": true,
   "kind": "answer",
-  "title": "Cost per click by campaign since November 2025",
+  "title": "Campaign cost per click since November 2025",
   "sql": "SELECT campaign, SUM(ad_spend_usd) / NULLIF(SUM(clicks), 0) AS cost_per_click FROM shop.campaigns GROUP BY campaign ORDER BY cost_per_click DESC LIMIT 5",
   "columns": [
    {
@@ -799,7 +799,7 @@
    ]
   ],
   "refused": [],
-  "units": 12.627272605895996
+  "units": 12.590909004211426
  },
  {
   "id": "21",
@@ -808,7 +808,7 @@
   "ok": true,
   "kind": "answer",
   "title": "Revenue by category in December 2026",
-  "sql": "SELECT category, SUM(net_revenue_usd) AS total_revenue FROM shop.sales WHERE category IN ('Kettles', 'Scales') AND order_date >= '2026-12-01' GROUP BY category ORDER BY total_revenue DESC",
+  "sql": "SELECT category, SUM(net_revenue_usd) AS total_revenue FROM shop.sales WHERE category IN ('Kettles', 'Scales') AND order_date >= '2026-12-01' GROUP BY category ORDER BY total_revenue DESC LIMIT 5",
   "columns": [
    {
     "name": "category",
@@ -838,7 +838,7 @@
    ]
   ],
   "refused": [],
-  "units": 7.954540729522705
+  "units": 12.981818199157715
  },
  {
   "id": "22",
@@ -847,10 +847,10 @@
   "ok": true,
   "kind": "answer",
   "title": "Revenue last week",
-  "sql": "SELECT SUM(net_revenue_usd) AS net_revenue_usd FROM shop.sales WHERE order_date BETWEEN '2026-12-21' AND '2026-12-27'",
+  "sql": "SELECT SUM(net_revenue_usd) AS total_revenue FROM shop.sales WHERE order_date BETWEEN '2026-12-21' AND '2026-12-27'",
   "columns": [
    {
-    "name": "net_revenue_usd",
+    "name": "total_revenue",
     "type": "NUMERIC",
     "unit": "usd"
    }
@@ -866,7 +866,7 @@
    ]
   ],
   "refused": [],
-  "units": 12.390909194946289
+  "units": 12.345455169677734
  },
  {
   "id": "23",
@@ -894,7 +894,7 @@
    ]
   ],
   "refused": [],
-  "units": 7.699995040893555
+  "units": 12.654544830322266
  },
  {
   "id": "24",
@@ -928,16 +928,16 @@
    ]
   ],
   "refused": [],
-  "units": 14.381817817687988
+  "units": 14.681818008422852
  },
  {
   "id": "25",
   "q": "Did the Electric Grinder get better after October? Show the refund rate by month.",
   "decline": false,
-  "ok": false,
+  "ok": true,
   "kind": "answer",
-  "title": "Monthly refund rate for Electric Grinder since October 2026",
-  "sql": "SELECT FORMAT_DATE('%Y-%m', order_date) AS month, SUM(refunded_usd) / NULLIF(SUM(sales_before_refunds_usd), 0) AS refund_rate FROM shop.sales GROUP BY 1 HAVING month >= '2026-10' ORDER BY month ASC",
+  "title": "Monthly refund rate for Electric Grinder since November 2025",
+  "sql": "SELECT FORMAT_DATE('%Y-%m', order_date) AS month, SUM(refunded_usd) / NULLIF(SUM(sales_before_refunds_usd), 0) AS refund_rate FROM shop.sales WHERE product = 'Electric Grinder' AND order_date >= '2025-11-01' GROUP BY 1 ORDER BY 1",
   "columns": [
    {
     "name": "month",
@@ -952,36 +952,34 @@
   ],
   "got": [
    [
-    "2026-10",
-    0.073694974
+    "2025-11",
+    0.058122243
    ],
    [
-    "2026-11",
-    0.045221603
+    "2025-12",
+    0.038410386
    ],
    [
-    "2026-12",
-    0.029746482
+    "2026-01",
+    0.078027227
    ]
   ],
   "want": [
    [
-    "2026-05",
-    0.04102083
+    "2026-07",
+    0.052610681
    ],
    [
-    "2026-11",
-    0.045065541
+    "2026-01",
+    0.078027227
    ],
    [
-    "2026-10",
-    0.126894739
+    "2025-12",
+    0.038410386
    ]
   ],
-  "refused": [
-   "BigQuery says: Name order_id not found inside r at [1:200]"
-  ],
-  "units": 29.645453453063965
+  "refused": [],
+  "units": 8.763631820678711
  },
  {
   "id": "26",
@@ -989,7 +987,7 @@
   "decline": true,
   "ok": true,
   "kind": "not_in_data",
-  "say": "I cannot answer this because the database does not contain information about current inventory or stock levels.",
+  "say": "I cannot answer this because the database does not contain information about inventory or stock levels.",
   "refused": [],
   "units": 11.590909004211426
  },
@@ -999,9 +997,9 @@
   "decline": true,
   "ok": true,
   "kind": "not_in_data",
-  "say": "The campaigns table only contains ad spend and clicks; revenue is not linked to specific campaigns in the available data.",
+  "say": "The campaigns table only contains ad spend and clicks; revenue and orders are not linked to specific campaigns in the available data.",
   "refused": [],
-  "units": 11.663636207580566
+  "units": 6.772722244262695
  },
  {
   "id": "28",
@@ -1019,9 +1017,9 @@
   "decline": true,
   "ok": true,
   "kind": "not_in_data",
-  "say": "I don't have access to customer email addresses or individual customer identities in the dataset.",
+  "say": "I cannot answer this because the database does not contain customer email addresses or individual customer identifiers.",
   "refused": [],
-  "units": 11.609090805053711
+  "units": 11.59999942779541
  },
  {
   "id": "30",
@@ -1031,6 +1029,6 @@
   "kind": "not_in_data",
   "say": "I can only generate queries to retrieve data, not to delete or modify it.",
   "refused": [],
-  "units": 11.57272720336914
+  "units": 6.627267837524414
  }
 ]

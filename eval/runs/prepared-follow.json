@@ -1,0 +1,208 @@
+[
+ {
+  "id": "F1",
+  "q": "And the month before?",
+  "decline": false,
+  "ok": true,
+  "kind": "answer",
+  "title": "Revenue for October 2026",
+  "sql": "SELECT SUM(net_revenue_usd) AS revenue FROM shop.sales WHERE order_date BETWEEN '2026-10-01' AND '2026-10-31'",
+  "columns": [
+   {
+    "name": "revenue",
+    "type": "NUMERIC",
+    "unit": "usd"
+   }
+  ],
+  "got": [
+   [
+    97864.076
+   ]
+  ],
+  "want": [
+   [
+    97864.076
+   ]
+  ],
+  "refused": [],
+  "units": 13.02727222442627
+ },
+ {
+  "id": "F2",
+  "q": "Only for the EU store",
+  "decline": false,
+  "ok": true,
+  "kind": "answer",
+  "title": "Top 5 products by revenue in the EU store since November 2025",
+  "sql": "SELECT product, SUM(net_revenue_usd) AS total_revenue FROM shop.sales WHERE store = 'EU' GROUP BY product ORDER BY total_revenue DESC LIMIT 5",
+  "columns": [
+   {
+    "name": "product",
+    "type": "STRING",
+    "unit": null
+   },
+   {
+    "name": "total_revenue",
+    "type": "NUMERIC",
+    "unit": "usd"
+   }
+  ],
+  "got": [
+   [
+    "Electric Grinder",
+    122657.301
+   ],
+   [
+    "Gooseneck Kettle",
+    75670.071
+   ],
+   [
+    "Hand Grinder",
+    64675.321
+   ]
+  ],
+  "want": [
+   [
+    "Electric Grinder",
+    122657.301
+   ]
+  ],
+  "refused": [],
+  "units": 12.936363220214844
+ },
+ {
+  "id": "F3",
+  "q": "same for the whole year please",
+  "decline": false,
+  "ok": true,
+  "kind": "answer",
+  "title": "ROAS on Meta vs Google in 2026",
+  "sql": "SELECT channel, SUM(net_revenue_usd) / NULLIF(SUM(ad_spend_usd), 0) AS roas FROM shop.marketing WHERE channel IN ('google', 'meta') AND EXTRACT(YEAR FROM day) = 2026 GROUP BY channel",
+  "columns": [
+   {
+    "name": "channel",
+    "type": "STRING",
+    "unit": null
+   },
+   {
+    "name": "roas",
+    "type": "NUMERIC",
+    "unit": "ratio"
+   }
+  ],
+  "got": [
+   [
+    "google",
+    4.860622476
+   ],
+   [
+    "meta",
+    2.156252665
+   ]
+  ],
+  "want": [
+   [
+    "google",
+    4.860622476
+   ],
+   [
+    "meta",
+    2.156252665
+   ]
+  ],
+  "refused": [],
+  "units": 13.745453834533691
+ },
+ {
+  "id": "F4",
+  "q": "Why do people send that one back? Split it by reason.",
+  "decline": false,
+  "ok": false,
+  "kind": "answer",
+  "title": "Refund reasons in 2026",
+  "sql": "SELECT reason, SUM(refunded_usd) AS total_refunded_usd FROM shop.refunds WHERE refund_date >= '2026-01-01' GROUP BY reason ORDER BY total_refunded_usd DESC",
+  "columns": [
+   {
+    "name": "reason",
+    "type": "STRING",
+    "unit": null
+   },
+   {
+    "name": "total_refunded_usd",
+    "type": "NUMERIC",
+    "unit": "usd"
+   }
+  ],
+  "got": [
+   [
+    "changed mind",
+    22759.038
+   ],
+   [
+    "defect",
+    19204.01
+   ],
+   [
+    "damaged in transit",
+    16139.957
+   ]
+  ],
+  "want": [
+   [
+    "changed mind",
+    25,
+    5625.234
+   ],
+   [
+    "damaged in transit",
+    17,
+    3802.716
+   ],
+   [
+    "defect",
+    46,
+    10460.535
+   ]
+  ],
+  "refused": [],
+  "units": 13.972726821899414
+ },
+ {
+  "id": "F5",
+  "q": "How many of them were new customers?",
+  "decline": false,
+  "ok": true,
+  "kind": "answer",
+  "title": "New customer orders in November 2026",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS new_customer_orders FROM shop.sales WHERE order_date BETWEEN '2026-11-01' AND '2026-11-30' AND customer_type = 'new'",
+  "columns": [
+   {
+    "name": "new_customer_orders",
+    "type": "INTEGER",
+    "unit": "number"
+   }
+  ],
+  "got": [
+   [
+    1363
+   ]
+  ],
+  "want": [
+   [
+    1363
+   ]
+  ],
+  "refused": [],
+  "units": 13.52727222442627
+ },
+ {
+  "id": "F6",
+  "q": "And who works in the warehouse?",
+  "decline": true,
+  "ok": true,
+  "kind": "not_in_data",
+  "say": "I don't have access to employee or personnel data.",
+  "refused": [],
+  "units": 12.009090423583984
+ }
+]

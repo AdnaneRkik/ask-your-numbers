@@ -35,8 +35,9 @@ The right answers were written by hand as SQL, then compared with what came back
 
 | | Right | Wrong number shown | No answer |
 |---|---|---|---|
-| First 30 questions | 29 of 30 | 1 | 0 |
+| First 30 questions | 30 of 30 | 0 | 0 |
 | 12 questions kept aside until the end | 12 of 12 | 0 | 0 |
+| Follow-up questions | 5 of 6 | 1 | 0 |
 
 The rules were improved after the first runs on the 30 questions, not after the 12 kept aside.
 
@@ -46,7 +47,8 @@ Every question and query is in [eval/results.md](eval/results.md). All questions
 ## What we found on the way
 - **A query can be valid and still wrong.** Asked for the best day, AI once sorted single order lines instead of adding them up. It would have shown $254 instead of $10,804. Now an amount without SUM is refused.
 - **Joins count twice.** Joined with the refunds table, a refund rate came out at 100%. The prepared tables already hold what belongs together, so joining them is refused.
-- **A title can promise more than the query does.** In the last run AI wrote "refund rate for Electric Grinder", but the query covered all products. This is the miss in the table. Since then a query that leaves out the product, store or channel of the question is refused.
+- **A title can promise more than the query does.** AI once wrote "refund rate for Electric Grinder", but the query covered all products. Since then a query that leaves out the product, store or channel of the question is refused.
+- **A follow-up can lose its subject.** After a question about one product, "Why do people send that one back?" got the refund reasons of all products. This is the miss in the table. The rule above only sees names that are written in the question itself.
 - **"October" is not a date.** Without a rule, AI may pick the wrong year. The rule is: the latest one.
 
 ## Run it
