@@ -15,6 +15,8 @@ This is a demo. Quillbrook Coffee Gear, the shop in the example, and all its dat
 6. The page draws the result and lists the filters and counting rules, read from the query. AI never sees the result, so it cannot change a number or invent a reason for it.
 
 ## Why the data is prepared first
+![The prepared tables in BigQuery, with a query and its result](public/bigquery.png)
+
 The raw tables look like a shop export: test orders, cancelled orders, two currencies, times in UTC, refunds in another table. The revenue of November 2026, step by step:
 
 | What is counted | Revenue |

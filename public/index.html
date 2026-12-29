@@ -30,6 +30,7 @@
     details { margin-top: 12px; } summary { cursor: pointer; color: var(--accent-deep); font-size: .93rem; } details > :last-child { margin-top: 10px; }
     .sql { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .busy { opacity: .5; }
     .last td { font-weight: 700; }
+    .shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; } figure { margin: 0 0 18px; } figcaption { color: var(--ink-faint); font-size: .9rem; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -54,6 +55,7 @@
       <p>The export of a shop holds test orders, cancelled orders, two currencies and refunds in another table. Add up last November and you get $217,801. The right number is $155,397.</p>
       <div class="scroll" id="november" tabindex="0"></div>
       <p style="margin-bottom:0">So these rules are applied once, in tables made for questions. AI sees only those tables and does not have to remember the rules each time.</p>
+      <figure style="margin:20px 0 0"><a href="bigquery.png"><img class="shot" src="bigquery.png" width="1600" height="900" loading="lazy" alt="BigQuery with the raw export and the prepared tables on the left, a query for revenue by month and store, and its 24 result rows" /></a><figcaption>The same data in BigQuery. <b>raw</b> is the export, <b>shop</b> holds the four tables made for questions.</figcaption></figure>
     </section>
 
     <section class="panel">
