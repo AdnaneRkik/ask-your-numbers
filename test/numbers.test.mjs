@@ -77,3 +77,17 @@ test("the hand-written answers follow the same rules as the AI", () => { for (co
 test("the made-up data is the same every time", () => { const a = generate(), b = generate(); assert.deepEqual(a.truth, b.truth); assert.equal(a.tables.orders.length, b.tables.orders.length); });
 test("the stored samples pass the rules of today", { skip: !existsSync("public/samples.json") }, () => { for (const s of JSON.parse(readFileSync("public/samples.json", "utf8"))) if (s.sql) { assert.equal(checkText(s.sql), null); for (const c of s.columns) assert.equal(c.unit, /INT|FLOAT|NUMERIC/.test(c.type) ? unitOf(c.name, s.sql) : null); } });
 test("two names that refer to each other do not loop", () => { assert.equal(typeof unitOf("month", "SELECT m AS month, total FROM (SELECT month AS m, SUM(x) AS total FROM shop.marketing GROUP BY 1)"), "string"); });
+test("the best single line does not pass as the best day", () => {
+  for (const q of ["SELECT order_date, MAX(net_revenue_usd) AS best FROM shop.sales GROUP BY 1", "SELECT order_date, net_revenue_usd AS net_revenue_usd FROM shop.sales ORDER BY 2 DESC LIMIT 1", "SELECT product, AVG(s.units) AS u FROM shop.sales s GROUP BY 1"]) assert.ok(notAdded(q), q);
+  assert.equal(notAdded("SELECT MAX(revenue) AS best FROM (SELECT order_date, SUM(net_revenue_usd) AS revenue FROM shop.sales GROUP BY 1)"), null);
+  assert.equal(notAdded("SELECT MAX(net_revenue_usd) AS best FROM (SELECT order_date, SUM(net_revenue_usd) AS net_revenue_usd FROM shop.sales GROUP BY 1)"), null);
+});
+test("a country, a region or email in the question has to be in the query", () => {
+  for (const w of ["Revenue in the EU", "Revenue in Germany", "revenue from email"]) assert.ok(forgotten(w, "SELECT SUM(net_revenue_usd) AS r FROM shop.sales"), w);
+  assert.equal(forgotten("Revenue in Germany", "SELECT SUM(net_revenue_usd) AS r FROM shop.sales WHERE country = 'DE'"), null);
+});
+test("the stored queries of the test run all pass the rules", async () => {
+  const { readFileSync } = await import("node:fs"); let n = 0;
+  for (const f of ["first", "new", "follow"]) for (const x of JSON.parse(readFileSync(`eval/runs/prepared-${f}.json`, "utf8"))) if (x.ok && x.kind === "answer") { n++; assert.equal(checkText(x.sql), null, x.id); assert.equal(forgotten(`${x.q} ${x.title}`, x.sql), null, x.id); }
+  assert.ok(n >= 35, String(n));
+});

@@ -7,7 +7,10 @@ const MEASURES = ["sales_before_refunds_usd", "discount_usd", "refunded_usd", "n
 export function notAdded(sql) {
   let s = sql, i; const start = /\b(sum|avg|min|max|count|countif|corr|stddev\w*|approx_quantiles)\s*\(/i;
   while ((i = s.search(start)) >= 0) { let d = 0, j = s.indexOf("(", i); do { d += s[j] === "(" ? 1 : s[j] === ")" ? -1 : 0; j++; } while (d && j < s.length); s = s.slice(0, i) + " x " + s.slice(j); }
-  const named = new Set([...sql.matchAll(/\bas\s+`?(\w+)/gi)].map((m) => m[1].toLowerCase()));
+  // A name counts as added up when it was given to a calculation. "net_revenue_usd AS net_revenue_usd" only repeats the column.
+  const named = new Set([...sql.matchAll(/(?:\b(\w+)`?\s+)?\bas\s+`?(\w+)/gi)].filter((m) => m[1]?.toLowerCase() !== m[2].toLowerCase()).map((m) => m[2].toLowerCase()));
+  // The highest single line of a day is not the revenue of the day either.
+  const one = MEASURES.find((m) => !named.has(m) && new RegExp(`\\b(max|min|avg|any_value)\\s*\\(\\s*(distinct\\s+)?(\\w+\\.)?${m}\\s*\\)`, "i").test(sql)); if (one) return one;
   s = s.replace(/\bas\s+`?\w+`?/gi, "");
   return MEASURES.find((m) => !named.has(m) && new RegExp(`\\b${m}\\b`, "i").test(s)) || null;
 }
@@ -26,7 +29,8 @@ export function checkText(sql, allowed = TABLES) {
   return null;
 }
 // The question or the title names a product, a category, a store or a channel, but the query never looks at that column. The number would be about everything.
-const NAMED = [["product", /\b(hand grinder|electric grinder|gooseneck kettle|travel kettle|pour-over set|french press|cold brew jar|pocket scale|smart scale|paper filters|cleaning kit|bean canister)s?\b/i], ["product|category", /\b(grinders|kettles|brewers|scales|accessories)\b/i], ["store|country", /\b(US|EU) store\b/], ["channel|campaign", /\b(google|meta)\b/i]];
+// It knows the names in this list. A question that means a product without naming it still gets through.
+const NAMED = [["product", /\b(hand grinder|electric grinder|gooseneck kettle|travel kettle|pour-over set|french press|cold brew jar|pocket scale|smart scale|paper filters|cleaning kit|bean canister)s?\b/i], ["product|category", /\b(grinders|kettles|brewers|scales|accessories)\b/i], ["store|country", /\b(US|EU) store\b|\bin (the )?(US|EU|Europe)\b/], ["country", /\b(germany|france|spain|canada|(the )?netherlands)\b/i], ["channel|campaign", /\b(google|meta)\b|\bemail\b(?! address)/i]];
 export function forgotten(words, sql) {
   for (const [column, names] of NAMED) { const m = names.exec(words); if (m && !new RegExp(`\\b(${column})\\b`, "i").test(bare(sql))) return `it is about "${m[0]}", but the query does not filter on it`; }
   return null;

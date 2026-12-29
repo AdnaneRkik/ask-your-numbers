@@ -19,4 +19,5 @@ const got = await bq.run("SELECT CONCAT(store, ' ', FORMAT_DATE('%Y-%m', day)) k
 let wrong = 0; const cmp = (k, what, a, b) => { if (Math.abs(a - b) > 0.01) { wrong++; console.log(`DIFFERENT ${k} ${what}: ${a} instead of ${b}`); } };
 for (const [k, net, orders, spend, fresh] of got.rows) { cmp(k, "revenue", net, truth.net[k]); cmp(k, "orders", orders, truth.orders[k]); cmp(k, "ad spend", spend, truth.spend[k]); cmp(k, "new customers", fresh, truth.newCustomers[k]); }
 for (const [k, net] of sales.rows) cmp(k, "revenue in sales", net, truth.net[k]);
-console.log(wrong || got.rows.length !== 28 || sales.rows.length !== 28 ? "NOT RIGHT, do not use it" : "All totals right: 28 store months, revenue, orders, ad spend and new customers"); process.exitCode = wrong ? 1 : 0;
+if (got.rows.length !== 28 || sales.rows.length !== 28) wrong++;
+console.log(wrong ? "NOT RIGHT, do not use it" : "All totals right: 28 store months, revenue, orders, ad spend and new customers"); process.exitCode = wrong ? 1 : 0;

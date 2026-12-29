@@ -38,7 +38,7 @@
     <span class="tag">Demo with made-up data</span>
     <h1>Ask your numbers</h1>
     <p class="lead">Quillbrook Coffee Gear is a made-up shop with 14 months of orders, refunds and ad costs in BigQuery. Ask about them in your own words. AI only writes the query. Every number you see is counted by BigQuery, and you can check how.</p>
-    <dl class="facts"><div><dt>Built with</dt><dd>BigQuery, SQL, Cloudflare Workers AI</dd></div><div><dt>Useful when</dt><dd>You wait for somebody to pull each number</dd></div><div><dt>Test result</dt><dd>42 of 42 questions right, 5 of 6 follow-ups</dd></div></dl>
+    <dl class="facts"><div><dt>Built with</dt><dd>BigQuery, SQL, Cloudflare Workers AI</dd></div><div><dt>Useful when</dt><dd>You wait for somebody to pull each number</dd></div><div><dt>Test result</dt><dd>47 of 48 questions right in the last run, one wrong number shown</dd></div></dl>
 
     <section class="panel">
       <form class="ask" id="form"><input type="text" id="q" maxlength="300" autocomplete="off" aria-label="Your question" placeholder="For example: which product was refunded most in October?" /><button class="btn btn--main" id="go">Ask</button></form>
@@ -113,10 +113,10 @@
     const rowsOf = (t, rows, head) => { const h = el("tr"); head.forEach((x, i) => h.append(el("th", i ? "num" : "", x))); t.append(h); for (const r of rows) { const tr = el("tr"); r.forEach((x, i) => tr.append(el("td", i ? "num" : "", x))); t.append(tr); } return t; };
     const nt = rowsOf(el("table"), november.map((x) => [x.what, show(x.total, "usd")]), ["What is counted", "November 2026"]); nt.lastChild.className = "last"; $("november").append(nt);
     const st = (rows) => { const s = el("div", "scroll"); s.append(rowsOf(el("table"), rows, ["", "Right", "Wrong number shown", "No answer"])); return s; }, r = (name, x) => x && [name, `${x.right} of ${x.asked}`, String(x.wrongShown), String(x.noAnswer)];
-    $("score").append(el("p", "", "The right answers were written by hand first, then compared with what came back."), st([r("First 30 questions", score.first), r("12 questions kept aside until the end", score.fresh), r("Follow-up questions", score.follow)].filter(Boolean)));
+    $("score").append(el("p", "", "The right answers were written by hand first, then compared with what came back."), st([r("First 30 questions", score.first), r("12 questions not used to improve the rules", score.fresh), r("Follow-up questions", score.follow)].filter(Boolean)));
     if (score.raw && score.rawRules) $("score").append(el("p", "", "The same AI was also asked on the plain export, without the questions the data cannot answer:"), st([r("Prepared tables", score.prepared), r("Plain export", score.raw), r("Plain export, with all counting rules in the instructions", score.rawRules)]));
     if (score.follow?.wrongShown === 1) $("score").append(el("p", "", "The wrong one: after a question about one product came \"Why do people send that one back?\". AI answered with the refund reasons of all products. The name of the product was not in the new question, so no rule noticed."));
-    $("score").append(el("p", "muted", "The rules were improved after the first runs on the 30 questions, not after the 12 kept aside. All questions were written for this demo, so real ones will score differently."));
+    $("score").append(el("p", "muted", "The rules were improved after the first runs on the 30 questions, not after the 12 others. This is the last run. In the run before it, one of the 42 was wrong: the refund rate of one product was shown for all products. All questions were written for this demo, so real ones will score differently."));
     render(samples[0]);
   </script>
 </body>
