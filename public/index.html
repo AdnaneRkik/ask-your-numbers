@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ask your numbers: questions in plain words, answers from BigQuery | Adnane R. Automations</title>
-  <meta name="description" content="Ask a shop's data a question in plain words. AI writes the query, fixed rules check it, and every number comes from BigQuery. Try it on made-up data." />
+  <meta name="description" content="Ask a shop's data a question in plain words. AI writes the query, fixed rules check it, and every number comes from BigQuery. Try it on sample data." />
   <link rel="canonical" href="https://adnaneautomations.com/demos/ask-your-numbers/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://adnaneautomations.com/demos/ask-your-numbers/" />
   <meta property="og:title" content="Ask your numbers: questions in plain words, answers from BigQuery" />
-  <meta property="og:description" content="Ask a shop's data a question in plain words. AI writes the query, fixed rules check it, and every number comes from BigQuery. Try it on made-up data." />
+  <meta property="og:description" content="Ask a shop's data a question in plain words. AI writes the query, fixed rules check it, and every number comes from BigQuery. Try it on sample data." />
   <meta property="og:image" content="https://adnaneautomations.com/demos/ask-your-numbers/share.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -34,11 +34,11 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/work">← All projects</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
   <main class="page">
-    <span class="tag">Demo with made-up data</span>
+    <span class="tag">Sample data</span>
     <h1>Ask your numbers</h1>
-    <p class="lead">Quillbrook Coffee Gear is a made-up shop with 14 months of orders, refunds and ad costs in BigQuery. Ask about them in your own words. AI only writes the query. Every number you see is counted by BigQuery, and you can check how.</p>
+    <p class="lead">Quillbrook Coffee Gear is an example shop with 14 months of orders, refunds and ad costs in BigQuery. Ask about them in your own words. AI only writes the query. Every number you see is counted by BigQuery, and you can check how.</p>
     <dl class="facts"><div><dt>Built with</dt><dd>BigQuery, SQL, Cloudflare Workers AI</dd></div><div><dt>Useful when</dt><dd>You wait for somebody to pull each number</dd></div><div><dt>Test result</dt><dd>47 of 48 questions right in the last run, one wrong number shown</dd></div></dl>
 
     <section class="panel">
@@ -74,9 +74,9 @@
     </section>
 
     <section class="panel">
-      <h2>What this demo does not do</h2>
+      <h2>What it does not do</h2>
       <ul class="plain">
-        <li>It is not connected to a real shop. The data is made up and does not change.</li>
+        <li>It is not connected to a real shop. It uses sample data that does not change.</li>
         <li>It gives numbers, not advice or forecasts.</li>
         <li>AI can still misread a question. The query is always valid, but it may answer something else than you meant. That is why the title, the filters and the counting rules are shown with each answer.</li>
         <li>For your own data, the first job is to agree what words like "revenue" mean and to prepare the tables. That takes longer than the AI part.</li>
@@ -84,7 +84,7 @@
       <p class="row" style="margin:18px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own numbers</a><a class="btn" href="https://github.com/AdnaneRkik/ask-your-numbers">Read the code</a></p>
     </section>
   </main>
-  <footer class="foot">Built by Adnane Rkik. Quillbrook Coffee Gear and its numbers are made up. Not affiliated with Google.</footer>
+  <footer class="foot">Built by Adnane Rkik. Quillbrook Coffee Gear is an example shop with sample data. Not affiliated with Google.</footer>
   <script type="module">
     import { draw, show } from "./chart.js?v=1";
     const $ = (id) => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -108,7 +108,7 @@
       try {
         const res = await fetch("/api/numbers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, before }) }), r = await res.json(); if (!res.ok) throw new Error(r.error);
         render({ ...r, question }); $("answer").scrollIntoView({ block: "nearest" });
-      } catch (e) { $("error").textContent = e instanceof SyntaxError || e instanceof TypeError ? "The demo could not be reached. Please try again in a moment." : e.message; $("error").hidden = false; $("error").scrollIntoView({ block: "nearest" }); }
+      } catch (e) { $("error").textContent = e instanceof SyntaxError || e instanceof TypeError ? "This page could not reach the server. Please try again in a moment." : e.message; $("error").hidden = false; $("error").scrollIntoView({ block: "nearest" }); }
       busy = false; button.disabled = false; button.textContent = "Ask"; $("answer").classList.remove("busy");
     }
     $("form").onsubmit = (e) => { e.preventDefault(); ask($("q").value, null, $("go")); };
@@ -118,7 +118,7 @@
     $("score").append(el("p", "", "The right answers were written first, then compared with what came back."), st([r("First 30 questions", score.first), r("12 questions not used to improve the rules", score.fresh), r("Follow-up questions", score.follow)].filter(Boolean)));
     if (score.raw && score.rawRules) $("score").append(el("p", "", "The same AI was also asked on the plain export, without the questions the data cannot answer:"), st([r("Prepared tables", score.prepared), r("Plain export", score.raw), r("Plain export, with all counting rules in the instructions", score.rawRules)]));
     if (score.follow?.wrongShown === 1) $("score").append(el("p", "", "The wrong one: after a question about one product came \"Why do people send that one back?\". AI answered with the refund reasons of all products. The name of the product was not in the new question, so no rule noticed."));
-    $("score").append(el("p", "muted", "The rules were improved after the first runs on the 30 questions, not after the 12 others. This is the last run. In the run before it, one of the 42 was wrong: the refund rate of one product was shown for all products. All questions were written for this demo, so real ones will score differently."));
+    $("score").append(el("p", "muted", "The rules were improved after the first runs on the 30 questions, not after the 12 others. This is the last run. In the run before it, one of the 42 was wrong: the refund rate of one product was shown for all products. All questions were written for this test, so real ones will score differently."));
     render(samples[0]);
   </script>
 </body>

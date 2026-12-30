@@ -2,7 +2,7 @@
 
 Ask a shop's data a question in plain words and get an answer from BigQuery. AI writes the query and nothing else. Fixed rules check the query before it runs, and every number comes from BigQuery. Uses the BigQuery REST API, Cloudflare Workers AI and plain Node, no packages to install.
 
-This is a demo. Quillbrook Coffee Gear, the shop in the example, and all its data are made up. [Try it in the browser](https://adnaneautomations.com/demos/ask-your-numbers/).
+Quillbrook Coffee Gear is an example shop with sample data. [Try it in the browser](https://adnaneautomations.com/demos/ask-your-numbers/).
 
 ![A question, the chart and how it was counted](public/answer.png)
 
@@ -43,7 +43,7 @@ The right answers were written as SQL before the AI was asked, then compared wit
 
 The rules were improved after the first runs on the 30 questions, not after the 12 others. The table shows the last run. In the run before it, with the same rules for the numbers, one of the 42 was wrong: the refund rate of one product was shown for all products. AI does not write the same query each time, so expect a miss now and then.
 
-Every question and query is in [eval/results.md](eval/results.md). All questions were written for this demo, so real ones will score differently.
+Every question and query is in [eval/results.md](eval/results.md). All questions were written for this project, so real ones will score differently.
 <!-- end -->
 
 ## What we found on the way

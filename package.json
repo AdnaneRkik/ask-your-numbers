@@ -1,7 +1,7 @@
 {
   "name": "ask-your-numbers",
   "version": "1.0.0",
-  "description": "Questions in plain words, answered from BigQuery. AI writes the query, fixed rules check it, no number comes from AI. Demo with made-up data.",
+  "description": "Questions in plain words, answered from BigQuery. AI writes the query, fixed rules check it, no number comes from AI. With sample data.",
   "license": "MIT",
   "private": true,
   "type": "module",

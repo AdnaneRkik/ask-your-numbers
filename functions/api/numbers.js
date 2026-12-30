@@ -9,7 +9,7 @@ let bq, usedKey; // signed in once and kept while this server lives
 // Takes one question, gives back checked numbers. Stores nothing. The key it uses can read the prepared tables and nothing else.
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin");
-  if (origin && origin !== new URL(request.url).origin) return json({ error: "Use the demo page to ask questions." }, 403);
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "Use the project page to ask questions." }, 403);
   const raw = await request.text(); if (raw.length > 12000) return json({ error: "The question is too long." }, 413);
   let question, before; try { const b = JSON.parse(raw); question = String(b.question || "").trim(); before = b.before; } catch { return json({ error: "Send JSON with a question." }, 400); }
   if (question.length < 5) return json({ error: "Write a question first." }, 400);
