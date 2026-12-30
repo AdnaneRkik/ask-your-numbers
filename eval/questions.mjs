@@ -1,4 +1,4 @@
-// Questions with the right answer, written by hand as SQL. mode: all = every row, rank = same order, first = only the top row counts, part = every row given must be right.
+// Questions with the right answer, written as SQL before the AI was asked. mode: all = every row, rank = same order, first = only the top row counts, part = every row given must be right.
 const S = "shop.sales", M = "shop.marketing", R = "shop.refunds", y26 = "order_date >= '2026-01-01'", nov = "order_date BETWEEN '2026-11-01' AND '2026-11-30'", aov = "SUM(net_revenue_usd) / COUNT(DISTINCT order_id)", mon = (d) => `FORMAT_DATE('%Y-%m', ${d})`;
 export const QUESTIONS = [
   { id: "1", q: "What was our revenue last month?", gold: `SELECT SUM(net_revenue_usd) FROM ${S} WHERE ${nov}` },

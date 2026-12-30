@@ -1,4 +1,4 @@
-// Asks the questions and compares the numbers with the answers written by hand. Usage: node eval/run.mjs prepared|raw|raw-rules [first|new|all|follow] [ids]
+// Asks the questions and compares the numbers with the prepared answers. Usage: node eval/run.mjs prepared|raw|raw-rules [first|new|all|follow] [ids]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { QUESTIONS, NEW_QUESTIONS, FOLLOW_UPS } from "./questions.mjs"; import { right } from "./compare.mjs"; import { RAW_RULES, RAW_SCHEMA, RAW_TABLES } from "./raw.mjs";
 import { ask, PREPARED } from "../functions/_lib/numbers/ask.js"; import { bigquery } from "../functions/_lib/numbers/bigquery.js"; import { restAi } from "../scripts/rest-ai.mjs";

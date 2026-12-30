@@ -33,7 +33,7 @@ The raw tables look like a shop export: test orders, cancelled orders, two curre
 
 ## Results
 <!-- results -->
-The right answers were written by hand as SQL, then compared with what came back.
+The right answers were written as SQL before the AI was asked, then compared with what came back.
 
 | | Right | Wrong number shown | No answer |
 |---|---|---|---|

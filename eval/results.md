@@ -1,5 +1,5 @@
 # Every question and what came back
-The right answers were written by hand as SQL in [questions.mjs](questions.mjs). "Right" means that the numbers and labels are the same.
+The right answers were written as SQL, before the AI was asked, in [questions.mjs](questions.mjs). "Right" means that the numbers and labels are the same.
 
 ## First 30 questions, prepared tables
 30 of 30 right.
