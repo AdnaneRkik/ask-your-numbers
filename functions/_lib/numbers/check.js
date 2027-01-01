@@ -14,6 +14,21 @@ export function notAdded(sql) {
   s = s.replace(/\bas\s+`?\w+`?/gi, "");
   return MEASURES.find((m) => !named.has(m) && new RegExp(`\\b${m}\\b`, "i").test(s)) || null;
 }
+// A number that stands in the query as a value would come from the AI and not from the data. Limits, comparisons, column numbers, 0 and 1 are fine.
+export function ownNumber(sql) {
+  const s = bare(sql)
+    .replace(/\b(limit|offset|interval)\s+\d+/gi, "")
+    .replace(/\b(group|order)\s+by\s+[^()]*?(?=\)|\b(having|order|limit|qualify|union)\b|$)/gi, "")
+    .replace(/(=|<|>|<=|>=|\bbetween|\band)\s*-?\d+(\.\d+)?/gi, "")
+    .replace(/\bin\s*\([\d\s,.]+\)/gi, "")
+    .replace(/,\s*\d{1,2}\s*(?=[,)])/g, "").replace(/\bntile\s*\(\s*\d+\s*\)/gi, ""); // only the settings of ROUND, LAG or SUBSTR, never what is inside them
+  const typed = /\b(big)?(numeric|float64|int64)\s*'[^']*\d|\bcast\s*\(\s*'[^']*\d|\bselect\s+'\W*\d[\d,.]*'\s+as\b/i.exec(sql); if (typed) return typed[0].match(/\d[\d,.]*/)[0];
+  return (s.match(/(?<![\w.])\d+(\.\d+)?(e\d+)?(?![\w.])/gi) || []).find((n) => ![0, 1].includes(Number(n))) || null;
+}
+// shop.sales has one row per product, so counting rows there does not count orders.
+export const countsRows = (sql) => /\bshop\.sales\b/i.test(sql) && !/\bfrom\s*\(\s*select\s+(distinct\s+)?(\w+\.)?order_id\b/i.test(sql) && /\b(count\s*\(\s*(\*|\d+|(all\s+)?(\w+\.)?order_id)\s*\)|countif\s*\(|sum\s*\(\s*1\s*\))/i.test(sql);
+// A title may repeat numbers of the question or the query (years, days, "top 5"), but no result.
+export const titleNumber = (title, question, sql) => { const known = `${question} ${sql}`; for (const m of String(title).matchAll(/([$€£]\s?)?(\d[\d,.]*)(\s?(%|k\b|m\b|percent|thousand|million))?/gi)) { const n = m[2].replace(/[,.]+$/, ""); if (m[1] || m[3] ? !question.includes(n) : !known.includes(n) && !(Number(n) <= 31) && !/^20\d\d$/.test(n)) return n; } return null; };
 // First check, before anything leaves for BigQuery.
 export function checkText(sql, allowed = TABLES) {
   if (typeof sql !== "string" || !sql.trim()) return "there is no query";
@@ -25,6 +40,10 @@ export function checkText(sql, allowed = TABLES) {
   if (/\b(insert|update|delete|merge|create|drop|alter|truncate|grant|revoke|export|load|call|execute|declare|begin)\b/i.test(s)) return "only reading is allowed";
   const loose = allowed === TABLES && notAdded(s); if (loose) return `${loose} has one value per row, so it must be added up with SUM`;
   if (allowed === TABLES && /\*\s*100(\.0*)?\b(?!\.?\d)|\b100(\.0*)?\s*\*/.test(s)) return "shares and rates must be fractions, without * 100";
+  if (allowed === TABLES) {
+    const own = ownNumber(sql); if (own) return `the number ${own} is written into the query. Every number has to come from the tables`;
+    if (countsRows(s)) return "shop.sales has several rows per order. Use COUNT(DISTINCT order_id)";
+  }
   if (/\b(external_query|information_schema|session_user|ml\.|ai\.|net\.)/i.test(s)) return "this function is not allowed";
   return null;
 }

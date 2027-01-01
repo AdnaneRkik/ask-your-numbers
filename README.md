@@ -46,6 +46,8 @@ The rules were improved after the first runs on the 30 questions, not after the 
 Every question and query is in [eval/results.md](eval/results.md). All questions were written for this project, so real ones will score differently.
 <!-- end -->
 
+The checks got stricter after the runs. All 47 stored queries were put through them again, and all of them still pass.
+
 ## What we found on the way
 - **A query can be valid and still wrong.** Asked for the best day, AI once sorted single order lines instead of adding them up. It would have shown $254 instead of $10,804. Now an amount that is not added up is refused, also inside MAX, MIN or AVG.
 - **Joins count twice.** Joined with the refunds table, a refund rate came out at 100%. The prepared tables already hold what belongs together, so joining them is refused.

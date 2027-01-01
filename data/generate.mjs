@@ -1,4 +1,4 @@
-// Makes the shop data of Quillbrook Coffee Gear, a made-up company. Always the same data, so the test answers stay true.
+// Makes the shop data of Quillbrook Coffee Gear, an example company. Always the same data, so the test answers stay true.
 // It is messy on purpose, the way real shop exports are: test orders, cancelled orders, two currencies, UTC times, refunds.
 export const FIRST_DAY = "2025-11-01", LAST_DAY = "2026-12-27", TODAY = "2026-12-28";
 function random(seed) { return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

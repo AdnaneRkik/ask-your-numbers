@@ -23,7 +23,7 @@ test("an amount without SUM is refused", () => {
 });
 test("shares multiplied by 100 are refused, other hundreds are not", () => {
   assert.ok(checkText("SELECT SUM(refunded_usd) / SUM(sales_before_refunds_usd) * 100 AS r FROM shop.sales")); assert.ok(checkText("SELECT 100.0 * SUM(units) AS r FROM shop.sales"));
-  assert.equal(checkText("SELECT SUM(units) * 1000 AS r FROM shop.sales LIMIT 100"), null);
+  assert.equal(checkText("SELECT SUM(units) AS r FROM shop.sales LIMIT 100"), null);
 });
 test("a query that forgets the product, store or channel of the question is refused", () => {
   const all = "SELECT SUM(units) AS u FROM shop.sales";
@@ -47,7 +47,7 @@ test("the words under an answer come from the query", () => {
 });
 const fakeAi = (...replies) => { const seen = []; return { seen, run: async (m, x) => { seen.push(structuredClone(x.messages)); return { response: replies[Math.min(seen.length, replies.length) - 1] }; } }; };
 const fakeBq = (p = plan()) => { const ran = []; return { ran, plan: async () => p, run: async (sql) => { ran.push(sql); return { columns: [{ name: "revenue", type: "NUMERIC" }], rows: [[5]], total: 1 }; } }; };
-const reply = (sql) => JSON.stringify({ kind: "query", sql, title: "Revenue is $999,999" });
+const reply = (sql) => JSON.stringify({ kind: "query", sql, title: "Revenue in November 2026" });
 test("a refused query is written again, and never runs", async () => {
   const ai = fakeAi(reply("DROP TABLE shop.sales"), reply(good)), bq = fakeBq(), a = await ask(ai, bq, "Revenue?");
   assert.equal(a.kind, "answer"); assert.deepEqual(bq.ran, [good]); assert.equal(a.refused.length, 1); assert.match(ai.seen[1].at(-1).content, /only SELECT/); assert.deepEqual(a.rows, [[5]]); assert.equal(a.columns[0].unit, "usd");
@@ -74,7 +74,7 @@ test("the comparison with the right answers finds a wrong number and a wrong lab
   const g = [["US", 81.4], ["EU", 91.3]]; assert.ok(right(undefined, g, [["EU", 91.3], ["US", 81.4]], ["store", "aov"])); assert.ok(!right(undefined, g, [["EU", 81.4], ["US", 91.3]], ["store", "aov"])); assert.ok(!right(undefined, g, [["EU", 91.3]], ["store", "aov"])); assert.ok(!right(undefined, [[155397]], [[217801]], ["revenue"]));
 });
 test("the hand-written answers follow the same rules as the AI", () => { for (const x of [...QUESTIONS, ...NEW_QUESTIONS, ...FOLLOW_UPS]) for (const g of [x.gold || []].flat()) assert.equal(checkText(g), null, x.id); });
-test("the made-up data is the same every time", () => { const a = generate(), b = generate(); assert.deepEqual(a.truth, b.truth); assert.equal(a.tables.orders.length, b.tables.orders.length); });
+test("the sample data is the same every time", () => { const a = generate(), b = generate(); assert.deepEqual(a.truth, b.truth); assert.equal(a.tables.orders.length, b.tables.orders.length); });
 test("the stored samples pass the rules of today", { skip: !existsSync("public/samples.json") }, () => { for (const s of JSON.parse(readFileSync("public/samples.json", "utf8"))) if (s.sql) { assert.equal(checkText(s.sql), null); for (const c of s.columns) assert.equal(c.unit, /INT|FLOAT|NUMERIC/.test(c.type) ? unitOf(c.name, s.sql) : null); } });
 test("two names that refer to each other do not loop", () => { assert.equal(typeof unitOf("month", "SELECT m AS month, total FROM (SELECT month AS m, SUM(x) AS total FROM shop.marketing GROUP BY 1)"), "string"); });
 test("the best single line does not pass as the best day", () => {
@@ -90,4 +90,18 @@ test("the stored queries of the test run all pass the rules", async () => {
   const { readFileSync } = await import("node:fs"); let n = 0;
   for (const f of ["first", "new", "follow"]) for (const x of JSON.parse(readFileSync(`eval/runs/prepared-${f}.json`, "utf8"))) if (x.ok && x.kind === "answer") { n++; assert.equal(checkText(x.sql), null, x.id); assert.equal(forgotten(`${x.q} ${x.title}`, x.sql), null, x.id); }
   assert.ok(n >= 35, String(n));
+});
+
+test("a number written by the AI is refused, in the query and in the title", async () => {
+  assert.match(checkText("SELECT 250000 + 0 * SUM(net_revenue_usd) AS r FROM shop.sales"), /250000/);
+  assert.match(checkText("SELECT SUM(net_revenue_usd) * 1.4 AS r FROM shop.sales"), /1\.4/);
+  assert.match(checkText("SELECT COUNT(*) AS orders FROM shop.sales"), /DISTINCT order_id/);
+  const wrong = JSON.stringify({ kind: "query", sql: good, title: "Revenue is $999,999" }), a = await ask(fakeAi(wrong), fakeBq(), "Revenue?");
+  assert.equal(a.kind, "failed");
+});
+
+test("a number typed in by the AI is found inside ROUND too, and settings are not", () => {
+  for (const q of ["SELECT ROUND(250000 + 0 * SUM(net_revenue_usd), 2) AS r FROM shop.sales", "SELECT SUM(net_revenue_usd) * 1.2 AS r FROM shop.sales"]) assert.ok(checkText(q), q);
+  for (const q of ["SELECT ROUND(SUM(net_revenue_usd), 2) AS r FROM shop.sales", "SELECT SUM(net_revenue_usd) AS r FROM shop.sales WHERE order_date >= DATE_SUB(DATE '2026-12-27', INTERVAL 90 DAY)"]) assert.equal(checkText(q), null, q);
+  assert.ok(checkText("SELECT COUNT(1) AS orders FROM shop.sales"), "counting rows is not counting orders");
 });

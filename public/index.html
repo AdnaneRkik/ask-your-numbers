@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
-  <link rel="stylesheet" href="demo.css?v=3" />
+  <link rel="stylesheet" href="demo.css?v=4" />
   <style>
     .ask { display: flex; gap: 10px; } .ask input { flex: 1; min-width: 0; } .ask .btn { flex: none; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 7px 14px; font-size: .9rem; color: var(--ink); cursor: pointer; text-align: left; } .chip:hover { border-color: var(--accent); } .chip[aria-pressed=true] { border-color: var(--accent-deep); background: var(--accent-soft); }
@@ -38,8 +38,9 @@
   <main class="page">
     <span class="tag">Sample data</span>
     <h1>Ask your numbers</h1>
-    <p class="lead">Quillbrook Coffee Gear is an example shop with 14 months of orders, refunds and ad costs in BigQuery. Ask about them in your own words. AI only writes the query. Every number you see is counted by BigQuery, and you can check how.</p>
-    <dl class="facts"><div><dt>Built with</dt><dd>BigQuery, SQL, Cloudflare Workers AI</dd></div><div><dt>Useful when</dt><dd>You wait for somebody to pull each number</dd></div><div><dt>Test result</dt><dd>47 of 48 questions right in the last run, one wrong number shown</dd></div></dl>
+    <p class="q">Stop waiting for somebody to pull the number.</p>
+    <p class="lead">Quillbrook Coffee Gear is an example shop with 14 months of orders, refunds and ad costs in BigQuery. Ask about them in your own words. AI only writes the query. BigQuery does the counting, and you can check how.</p>
+    <dl class="facts"><div><dt>Built with</dt><dd>BigQuery, SQL, Cloudflare Workers AI</dd></div><div><dt>Useful when</dt><dd>You wait for somebody to pull each number</dd></div><div><dt>Test result</dt><dd>47 of 48 test questions right, and each answer shows how it was counted</dd></div></dl>
 
     <section class="panel">
       <form class="ask" id="form"><input type="text" id="q" maxlength="300" autocomplete="off" aria-label="Your question" placeholder="For example: which product was refunded most in October?" /><button class="btn btn--main" id="go">Ask</button></form>
@@ -67,21 +68,23 @@
       <h2>What keeps it safe</h2>
       <ul class="plain">
         <li>The account behind this page can read four prepared tables and nothing else. Reading customer emails, deleting a table and creating one were tried, and Google refused all of them.</li>
-        <li>Before a query runs, fixed rules check it: reading only, only these tables, nothing added up twice, no large and costly reads.</li>
+        <li>Before a query runs, fixed rules check it: reading only, only these tables, nothing added up twice, no number typed in by the AI, no large and costly reads.</li>
         <li>AI never sees the result, so it cannot change a number or invent a reason for it.</li>
         <li>When the data does not hold the answer, it says so. Try asking about stock.</li>
       </ul>
     </section>
 
     <section class="panel">
-      <h2>What it does not do</h2>
+      <h2>What I connect for you</h2>
+      <p style="margin-top:0">Your shop, your ads and your CRM, in tables that count the way you do. Here it is sample data that does not change.</p>
+      <h3 style="font-size:1.02rem;margin:22px 0 8px">Good to know</h3>
       <ul class="plain">
-        <li>It is not connected to a real shop. It uses sample data that does not change.</li>
         <li>It gives numbers, not advice or forecasts.</li>
         <li>AI can still misread a question. The query is always valid, but it may answer something else than you meant. That is why the title, the filters and the counting rules are shown with each answer.</li>
         <li>For your own data, the first job is to agree what words like "revenue" mean and to prepare the tables. That takes longer than the AI part.</li>
       </ul>
-      <p class="row" style="margin:18px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own numbers</a><a class="btn" href="https://github.com/AdnaneRkik/ask-your-numbers">Read the code</a></p>
+      <p style="margin:16px 0 0">I am Adnane, a freelancer from Madrid: Top Rated Plus on Upwork, with 85 finished projects.</p>
+      <p class="row" style="margin:14px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own numbers</a><a class="btn" href="https://github.com/AdnaneRkik/ask-your-numbers">Read the code</a><a class="btn" href="https://adnaneautomations.com/about#faq">Common questions</a></p>
     </section>
   </main>
   <footer class="foot">Built by Adnane Rkik. Quillbrook Coffee Gear is an example shop with sample data. Not affiliated with Google.</footer>

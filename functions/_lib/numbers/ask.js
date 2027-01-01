@@ -1,6 +1,6 @@
 // Question in, checked numbers out. The AI writes the query and a title. It never sees the result and never writes a number.
 import { RULES, SCHEMA, TABLES, TODAY, FIRST_DAY, LAST_DAY } from "./tables.js";
-import { checkPlan, checkText, explain, forgotten, unitOf } from "./check.js";
+import { checkPlan, checkText, explain, forgotten, titleNumber, unitOf } from "./check.js";
 export const MODEL = "@cf/google/gemma-4-26b-a4b-it", MAX_QUESTION = 300;
 const PROMPT = (schema, rules, setup_note = "") => `You turn a question about the shop Quillbrook Coffee Gear into one BigQuery Standard SQL query. Reply with one JSON object and nothing else:
 {"kind":"query"|"unclear"|"not_in_data","sql":string|null,"title":string,"say":string|null}
@@ -38,6 +38,7 @@ export async function ask(ai, bq, question, { before, setup = PREPARED } = {}) {
     if (a && (a.kind === "not_in_data" || a.kind === "unclear")) return { kind: a.kind, say: text(a.say, 300) || (a.kind === "unclear" ? "Can you say that more precisely?" : "The data does not have that."), refused, units };
     let bad = a ? checkText(a.sql, setup.allowed) : "the reply is not valid JSON", plan;
     if (!bad && setup.allowed === TABLES) bad = forgotten(`${question} ${text(a.title, 140)}`, a.sql);
+    if (!bad && titleNumber(a.title, question, a.sql)) bad = "the title holds a number. Say what the table shows, without a result";
     if (!bad) try { plan = await bq.plan(a.sql); bad = checkPlan(plan, setup.allowed); } catch (e) { if (!(e.status === 400 || e.status === 403 || e.status === 404)) throw e; bad = `BigQuery says: ${e.message.slice(0, 300)}`; }
     if (!bad) {
       const sql = a.sql.trim().replace(/;\s*$/, ""), r = await bq.run(sql);
