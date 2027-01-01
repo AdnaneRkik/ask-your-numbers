@@ -1,5 +1,7 @@
 # Ask your numbers
 
+[![Tests](https://github.com/AdnaneRkik/ask-your-numbers/actions/workflows/tests.yml/badge.svg)](https://github.com/AdnaneRkik/ask-your-numbers/actions/workflows/tests.yml)
+
 Ask a shop's data a question in plain words and get an answer from BigQuery. AI writes the query and nothing else. Fixed rules check the query before it runs, and every number comes from BigQuery. Uses the BigQuery REST API, Cloudflare Workers AI and plain Node, no packages to install.
 
 Quillbrook Coffee Gear is an example shop with sample data. [Try it in the browser](https://adnaneautomations.com/demos/ask-your-numbers/).
